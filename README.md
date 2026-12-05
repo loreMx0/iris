@@ -1,4 +1,4 @@
-# Iris — Sharp 0px Arch Linux Dotfiles (Hyprland · Niri · Openbox)
+# Iris —  Arch Linux Dotfiles
 
 Minimal, ultra-low-RAM, razor-sharp **0px-corner** dotfiles with **zero window gaps, zero borders, zero blur shaders, and zero heavy shadows** — tuned for smooth 60 Hz performance even on low-power Intel hardware (Celeron N3350 / 3.7 GiB RAM).
 

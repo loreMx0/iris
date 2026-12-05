@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Chrysalis Theme Watcher (R2) — Ultra-low-overhead wallpaper change watcher.
+# Uses inotifywait on ~/.cache/current_wallpaper if available, otherwise
+# lightweight mtime stat polling (every 6s) with zero fork spam.
+
+set -uo pipefail
+
+LOCK_FILE="/tmp/chrysalis-theme-watcher-${UID}.pid"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
+WALL_STATE="$CACHE_DIR/current_wallpaper"
+THEME_SYNC="$HOME/.local/bin/theme-sync"
+
+if [ -f "$LOCK_FILE" ]; then
+    OLD_PID="$(cat "$LOCK_FILE" 2>/dev/null || true)"
+    if [ -n "$OLD_PID" ] && kill -0 "$OLD_PID" 2>/dev/null; then
+        exit 0
+    fi
+fi
+
+echo "$$" > "$LOCK_FILE"
+trap 'rm -f "$LOCK_FILE"' EXIT INT TERM
+
+mkdir -p "$CACHE_DIR"
+[ -f "$WALL_STATE" ] || touch "$WALL_STATE"
+
+LAST_WALL="$(cat "$WALL_STATE" 2>/dev/null || true)"
+
+sync_if_changed() {
+    local cur
+    cur="$(cat "$WALL_STATE" 2>/dev/null || true)"
+    if [ -n "$cur" ] && [ -f "$cur" ] && [ "$cur" != "$LAST_WALL" ]; then
+        LAST_WALL="$cur"
+        [ -x "$THEME_SYNC" ] && "$THEME_SYNC" --auto --no-notify >/dev/null 2>&1 || true
+    fi
+}
+
+if command -v inotifywait >/dev/null 2>&1; then
+    while inotifywait -qq -e close_write,moved_to --include '/current_wallpaper$' "$CACHE_DIR" 2>/dev/null; do
+        sync_if_changed
+    done
+else
+    LAST_MTIME="$(stat -c '%Y' "$WALL_STATE" 2>/dev/null || echo 0)"
+    while true; do
+        sleep 6
+        CUR_MTIME="$(stat -c '%Y' "$WALL_STATE" 2>/dev/null || echo 0)"
+        if [ "$CUR_MTIME" != "$LAST_MTIME" ]; then
+            LAST_MTIME="$CUR_MTIME"
+            sync_if_changed
+        fi
+    done
+fi

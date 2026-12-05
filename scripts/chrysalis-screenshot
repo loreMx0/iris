@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Chrysalis Screenshot — Region (default) or Fullscreen, copies to clipboard & saves PNG
+set -uo pipefail
+
+MODE="${1:-region}"
+OUT_DIR="$HOME/Pictures/Screenshots"
+mkdir -p "$OUT_DIR"
+FILE="$OUT_DIR/screenshot-$(date +%Y%m%d-%H%M%S).png"
+
+if [ "$MODE" = "full" ]; then
+    grim "$FILE" || exit 1
+else
+    GEOM="$(slurp -d -b '#00000066' -c '#ffffffcc' -w 1 2>/dev/null)" || exit 0
+    [ -n "$GEOM" ] || exit 0
+    grim -g "$GEOM" "$FILE" || exit 1
+fi
+
+wl-copy --type image/png < "$FILE"
+command -v notify-send >/dev/null 2>&1 && \
+    notify-send -a "Chrysalis" -i "$FILE" "Screenshot Copied" "Saved to ~/Pictures/Screenshots/$(basename "$FILE")" || true

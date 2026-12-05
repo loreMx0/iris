@@ -1,0 +1,93 @@
+/* Chrysalis — Razor-Sharp Clipboard History Picker (0px corners, dynamic colors) */
+@import "colors.rasi"
+
+* {
+    background-color: transparent;
+    text-color:       @fg;
+    font:             "JetBrainsMono Nerd Font 10.5";
+    border-radius:    0px;
+}
+
+window {
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            720px;
+    border:           1px solid;
+    border-color:     @border-outer;
+    border-radius:    0px;
+    background-color: @bg-glass;
+    padding:          14px;
+}
+
+mainbox {
+    orientation:      vertical;
+    spacing:          10px;
+    children:         [ inputbar, message, listview ];
+}
+
+inputbar {
+    orientation:      horizontal;
+    spacing:          10px;
+    padding:          10px 14px;
+    border:           0px 0px 0px 3px;
+    border-color:     @accent;
+    border-radius:    0px;
+    background-color: @bg-panel;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    font:             "JetBrainsMono Nerd Font Bold 10.5";
+    text-color:       @accent;
+}
+
+entry {
+    placeholder:       "Search clipboard history...";
+    placeholder-color: @fg-dim;
+    text-color:        @fg;
+    cursor:            text;
+}
+
+message {
+    padding:          6px 12px;
+    border:           1px solid;
+    border-color:     @border-subtle;
+    background-color: @bg-panel;
+}
+
+textbox {
+    font:             "JetBrainsMono Nerd Font 9";
+    text-color:       @fg-muted;
+}
+
+listview {
+    columns:          1;
+    lines:            10;
+    fixed-height:     true;
+    cycle:            true;
+    scrollbar:        false;
+    spacing:          4px;
+}
+
+element {
+    orientation:      horizontal;
+    padding:          8px 12px;
+    border:           1px solid;
+    border-color:     transparent;
+    border-radius:    0px;
+    background-color: @bg-panel;
+    cursor:           pointer;
+    children:         [ element-text ];
+}
+
+element selected.normal {
+    background-color: @accent;
+    border-color:     @accent;
+    text-color:       @accent-fg;
+}
+
+element-text {
+    vertical-align:   0.5;
+    text-color:       inherit;
+}

@@ -1,0 +1,24 @@
+/* Pond Wisteria — Deep Twilight Plum Glass */
+/* @pond-meta: name=Wisteria; vibe=Twilight Plum · Mauve; mode=dark */
+* {
+    bg:               rgba ( 32, 27, 50, 78 % );
+    bg-bar:           rgba ( 20, 17, 34, 48 % );
+    bg-elevated:      rgba ( 215, 195, 255, 8 % );
+    bg-selected:      rgba ( 215, 195, 255, 16 % );
+    bg-active:        rgba ( 203, 166, 247, 18 % );
+    bg-urgent:        rgba ( 243, 139, 168, 16 % );
+
+    fg:               #f0ecf8;
+    fg-muted:         #afa3c9;
+    fg-dim:           #786d94;
+
+    accent:           #cba6f7;
+    accent-fg:        #1b152c;
+    secondary:        #cbe25b;
+    warn:             #ff9f67;
+    danger:           #f38ba8;
+
+    border-outer:     rgba ( 215, 195, 255, 20 % );
+    border-inner:     rgba ( 215, 195, 255, 11 % );
+    border-selected:  rgba ( 203, 166, 247, 85 % );
+}

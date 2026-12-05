@@ -1,0 +1,24 @@
+/* Rosé Pine — Deep Velvet Indigo Glass + Rose & Iris */
+/* @pond-meta: name=Rosé Pine; vibe=Velvet Indigo · Rose; mode=dark */
+* {
+    bg:               rgba ( 25, 23, 36, 82 % );
+    bg-bar:           rgba ( 18, 16, 28, 62 % );
+    bg-elevated:      rgba ( 224, 222, 244, 6 % );
+    bg-selected:      rgba ( 235, 188, 186, 16 % );
+    bg-active:        rgba ( 156, 207, 216, 15 % );
+    bg-urgent:        rgba ( 235, 111, 146, 18 % );
+
+    fg:               #e0def4;
+    fg-muted:         #908caa;
+    fg-dim:           #6e6a86;
+
+    accent:           #ebbcba;
+    accent-fg:        #191724;
+    secondary:        #c4a7e7;
+    warn:             #f6c177;
+    danger:           #eb6f92;
+
+    border-outer:     rgba ( 196, 167, 231, 24 % );
+    border-inner:     rgba ( 224, 222, 244, 10 % );
+    border-selected:  rgba ( 235, 188, 186, 86 % );
+}

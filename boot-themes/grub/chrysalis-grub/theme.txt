@@ -1,0 +1,93 @@
+# Chrysalis GRUB Theme R2 — Sharp 0px Editorial Dock (Matches SDDM Left Dock & Video Palette)
+# All .pf2 fonts live in the theme root so grub-mkconfig auto-emits loadfont for every font.
+
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#130d07"
+terminal-font: "JetBrains Mono Regular 16"
+terminal-left: "4%"
+terminal-top: "14%"
+terminal-width: "92%"
+terminal-height: "74%"
+terminal-border: "0"
+
+# ── Top-Left Editorial Title (sits cleanly over the baked left editorial dock) ──
++ label {
+    left = 3%
+    top = 8%
+    width = 34%
+    height = 48
+    align = "left"
+    font = "Instrument Serif Regular 40"
+    color = "#ede0d4"
+    text = "Arch Linux"
+}
+
++ label {
+    left = 3%
+    top = 14%
+    width = 34%
+    height = 22
+    align = "left"
+    font = "JetBrains Mono Regular 13"
+    color = "#f6bc70"
+    text = "CHRYSALIS  //  SELECT BOOT ENTRY"
+}
+
+# ── Left-Anchored Sharp 0px Boot Menu ──
++ boot_menu {
+    left = 3%
+    top = 20%
+    width = 34%
+    height = 54%
+    menu_pixmap_style = "menu_*.png"
+    item_font = "JetBrains Mono Regular 16"
+    selected_item_font = "JetBrains Mono Bold 16"
+    item_color = "#d3c4b4"
+    selected_item_color = "#f6bc70"
+    selected_item_pixmap_style = "select_*.png"
+    icon_width = 24
+    icon_height = 24
+    item_icon_space = 14
+    item_height = 44
+    item_padding = 12
+    item_spacing = 6
+    scrollbar = false
+}
+
+# ── Crisp High-Contrast Countdown Label (separate from slim progress bar for 10:1+ readability) ──
++ label {
+    id = "__timeout__"
+    left = 3%
+    top = 77%
+    width = 34%
+    height = 22
+    align = "left"
+    font = "JetBrains Mono Regular 13"
+    color = "#f6bc70"
+    text = "Booting in %d s"
+}
+
+# ── Slim Sharp 0px Lantern-Gold Progress Bar (no overlaid text) ──
++ progress_bar {
+    id = "__timeout__"
+    left = 3%
+    top = 80%
+    width = 34%
+    height = 8
+    bar_style = "progress_frame_*.png"
+    highlight_style = "progress_highlight_*.png"
+    text = ""
+}
+
+# ── Keybind Legend ──
++ label {
+    left = 3%
+    top = 86%
+    width = 34%
+    height = 22
+    align = "left"
+    font = "JetBrains Mono Regular 13"
+    color = "#9c8e80"
+    text = "UP/DOWN Select  ·  ENTER Boot  ·  E Edit  ·  C Console"
+}

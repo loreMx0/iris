@@ -1,0 +1,82 @@
+@import "pond-base.rasinc"
+
+window {
+    location: center;
+    anchor:   center;
+    y-offset: -60px;
+    width:    640px;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    orientation:      horizontal;
+    expand:           false;
+    padding:          16px 20px;
+    spacing:          14px;
+    border:           0px 0px 1px 0px;
+    border-color:     @border-inner;
+    background-color: @bg-bar;
+    children:         [ textbox-search-icon, entry ];
+}
+
+textbox-search-icon {
+    expand:         false;
+    content:        "󰍉";
+    font:           "JetBrainsMono Nerd Font 16";
+    text-color:     @accent;
+    vertical-align: 0.5;
+}
+
+entry {
+    font:              "P052 15";
+    placeholder:       "Launch an application...";
+    placeholder-color: @fg-muted;
+    vertical-align:    0.5;
+}
+
+listview {
+    padding:      8px 10px;
+    columns:      1;
+    lines:        7;
+    fixed-height: false;
+    dynamic:      true;
+    spacing:      3px;
+    scrollbar:    false;
+}
+
+element {
+    orientation:      horizontal;
+    padding:          10px 14px;
+    spacing:          14px;
+    border:           1px;
+    border-color:     transparent;
+    background-color: transparent;
+    children:         [ element-icon, element-text ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    border-color:     transparent;
+    text-color:       @fg;
+}
+
+element selected.normal {
+    background-color: @bg-selected;
+    border-color:     @border-selected;
+    text-color:       @fg;
+}
+
+element-icon {
+    size:             28px;
+    vertical-align:   0.5;
+}
+
+element-text {
+    font:             "Adwaita Sans 12";
+    vertical-align:   0.5;
+    highlight:        bold;
+}

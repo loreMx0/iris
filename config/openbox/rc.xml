@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Chrysalis Openbox Configuration — Sharp 0px, Borderless, Hyprland-Matched Keybinds -->
+<openbox_config xmlns="http://openbox.org/3.4/rc" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <resistance>
+    <strength>10</strength>
+    <screen_edge_strength>20</screen_edge_strength>
+  </resistance>
+  <focus>
+    <focusNew>yes</focusNew>
+    <followMouse>yes</followMouse>
+    <focusLast>yes</focusLast>
+    <underMouse>no</underMouse>
+    <focusDelay>0</focusDelay>
+    <raiseOnFocus>no</raiseOnFocus>
+  </focus>
+  <placement>
+    <policy>Smart</policy>
+    <center>yes</center>
+    <monitor>Primary</monitor>
+    <primaryMonitor>1</primaryMonitor>
+  </placement>
+  <theme>
+    <name>Chrysalis</name>
+    <titleLayout>NLIMC</titleLayout>
+    <keepBorder>no</keepBorder>
+    <animateIconify>no</animateIconify>
+    <font place="ActiveWindow">
+      <name>Adwaita Sans</name>
+      <size>10</size>
+      <weight>Bold</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="InactiveWindow">
+      <name>Adwaita Sans</name>
+      <size>10</size>
+      <weight>Normal</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="MenuHeader">
+      <name>JetBrainsMono Nerd Font</name>
+      <size>10</size>
+      <weight>Bold</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="MenuItem">
+      <name>Adwaita Sans</name>
+      <size>10</size>
+      <weight>Normal</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="ActiveOnScreenDisplay">
+      <name>JetBrainsMono Nerd Font</name>
+      <size>10</size>
+      <weight>Bold</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="InactiveOnScreenDisplay">
+      <name>JetBrainsMono Nerd Font</name>
+      <size>10</size>
+      <weight>Normal</weight>
+      <slant>Normal</slant>
+    </font>
+  </theme>
+  <desktops>
+    <number>4</number>
+    <firstdesk>1</firstdesk>
+    <names>
+      <name>1</name>
+      <name>2</name>
+      <name>3</name>
+      <name>4</name>
+    </names>
+    <popupTime>0</popupTime>
+  </desktops>
+  <resize>
+    <drawContents>yes</drawContents>
+    <popupShow>Never</popupShow>
+  </resize>
+  <margins>
+    <top>28</top>
+    <bottom>0</bottom>
+    <left>0</left>
+    <right>0</right>
+  </margins>
+  <keyboard>
+    <chainQuitKey>C-g</chainQuitKey>
+    <!-- Core Apps -->
+    <keybind key="W-Return">
+      <action name="Execute"><command>kitty</command></action>
+    </keybind>
+    <keybind key="W-space">
+      <action name="Execute"><command>bash -c "~/.config/rofi/scripts/chrysalis-launcher.sh drun"</command></action>
+    </keybind>
+    <keybind key="W-A-space">
+      <action name="Execute"><command>bash -c "~/.config/rofi/scripts/chrysalis-launcher.sh window"</command></action>
+    </keybind>
+    <keybind key="W-C-space">
+      <action name="Execute"><command>bash -c "~/.config/rofi/scripts/chrysalis-wallpaper.sh"</command></action>
+    </keybind>
+    <keybind key="W-S-w">
+      <action name="Execute"><command>bash -c "~/.local/bin/theme-sync --random"</command></action>
+    </keybind>
+    <keybind key="W-i">
+      <action name="Execute"><command>bash -c "~/.config/rofi/scripts/chrysalis-launcher.sh Install"</command></action>
+    </keybind>
+    <keybind key="W-S-f">
+      <action name="Execute"><command>nautilus</command></action>
+    </keybind>
+    <keybind key="W-S-b">
+      <action name="Execute"><command>helium-browser</command></action>
+    </keybind>
+    <keybind key="W-v">
+      <action name="Execute"><command>bash -c "~/.config/rofi/scripts/chrysalis-clipboard.sh"</command></action>
+    </keybind>
+    <keybind key="W-Escape">
+      <action name="Execute"><command>bash -c "~/.config/rofi/scripts/chrysalis-power.sh"</command></action>
+    </keybind>
+    <!-- X11 Screenshots (Region & Fullscreen -> clipboard + ~/Pictures/Screenshots) -->
+    <keybind key="W-s">
+      <action name="Execute"><command>bash -c 'f="$HOME/Pictures/Screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png"; mkdir -p "$HOME/Pictures/Screenshots"; maim -s "$f" &amp;&amp; xclip -selection clipboard -t image/png -i "$f" &amp;&amp; notify-send -a Chrysalis -i "$f" "Screenshot Copied" "$(basename "$f")"'</command></action>
+    </keybind>
+    <keybind key="W-S-s">
+      <action name="Execute"><command>bash -c 'f="$HOME/Pictures/Screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png"; mkdir -p "$HOME/Pictures/Screenshots"; maim "$f" &amp;&amp; xclip -selection clipboard -t image/png -i "$f" &amp;&amp; notify-send -a Chrysalis -i "$f" "Screenshot Copied" "$(basename "$f")"'</command></action>
+    </keybind>
+    <!-- Window Management & Snap Tiling -->
+    <keybind key="W-w">
+      <action name="Close"/>
+    </keybind>
+    <keybind key="W-f">
+      <action name="ToggleMaximize"/>
+    </keybind>
+    <keybind key="W-d">
+      <action name="ToggleDecorations"/>
+    </keybind>
+    <keybind key="A-Tab">
+      <action name="NextWindow"><finalactions><action name="Focus"/><action name="Raise"/><action name="Unshade"/></finalactions></action>
+    </keybind>
+    <keybind key="W-Left">
+      <action name="UnmaximizeFull"/>
+      <action name="MoveResizeTo"><x>0</x><y>0</y><width>50%</width><height>100%</height></action>
+    </keybind>
+    <keybind key="W-Right">
+      <action name="UnmaximizeFull"/>
+      <action name="MoveResizeTo"><x>-0</x><y>0</y><width>50%</width><height>100%</height></action>
+    </keybind>
+    <keybind key="W-Up">
+      <action name="MaximizeFull"/>
+    </keybind>
+    <keybind key="W-Down">
+      <action name="UnmaximizeFull"/>
+    </keybind>
+    <!-- Workspaces 1..4 -->
+    <keybind key="W-1"><action name="GoToDesktop"><to>1</to></action></keybind>
+    <keybind key="W-2"><action name="GoToDesktop"><to>2</to></action></keybind>
+    <keybind key="W-3"><action name="GoToDesktop"><to>3</to></action></keybind>
+    <keybind key="W-4"><action name="GoToDesktop"><to>4</to></action></keybind>
+    <keybind key="W-S-1"><action name="SendToDesktop"><to>1</to></action></keybind>
+    <keybind key="W-S-2"><action name="SendToDesktop"><to>2</to></action></keybind>
+    <keybind key="W-S-3"><action name="SendToDesktop"><to>3</to></action></keybind>
+    <keybind key="W-S-4"><action name="SendToDesktop"><to>4</to></action></keybind>
+    <!-- Media Keys -->
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+</command></action></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute"><command>wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-</command></action></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute"><command>wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle</command></action></keybind>
+    <keybind key="XF86MonBrightnessUp"><action name="Execute"><command>brightnessctl -e4 -n2 set 5%+</command></action></keybind>
+    <keybind key="XF86MonBrightnessDown"><action name="Execute"><command>brightnessctl -e4 -n2 set 5%-</command></action></keybind>
+  </keyboard>
+  <mouse>
+    <dragThreshold>1</dragThreshold>
+    <doubleClickTime>400</doubleClickTime>
+    <context name="Frame">
+      <mousebind button="W-Left" action="Drag"><action name="Move"/></mousebind>
+      <mousebind button="W-Right" action="Drag"><action name="Resize"/></mousebind>
+      <mousebind button="A-Left" action="Drag"><action name="Move"/></mousebind>
+      <mousebind button="A-Right" action="Drag"><action name="Resize"/></mousebind>
+    </context>
+    <context name="Client">
+      <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+      <mousebind button="Middle" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+      <mousebind button="Right" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+    </context>
+    <context name="Root">
+      <mousebind button="Right" action="Press"><action name="ShowMenu"><menu>root-menu</menu></action></mousebind>
+      <mousebind button="Up" action="Click"><action name="GoToDesktop"><to>previous</to></action></mousebind>
+      <mousebind button="Down" action="Click"><action name="GoToDesktop"><to>next</to></action></mousebind>
+    </context>
+  </mouse>
+  <menu>
+    <file>menu.xml</file>
+    <hideDelay>200</hideDelay>
+    <middle>no</middle>
+    <submenuShowDelay>100</submenuShowDelay>
+    <showIcons>yes</showIcons>
+  </menu>
+  <applications>
+    <!-- Clean borderless windows by default (Super+D toggles titlebar anytime) -->
+    <application class="*">
+      <decor>no</decor>
+    </application>
+  </applications>
+</openbox_config>

@@ -1,0 +1,8 @@
+! Chrysalis X11 / Openbox 1.25x Scaling (96 * 1.25 = 120 DPI)
+Xft.dpi: 120
+Xft.antialias: 1
+Xft.hinting: 1
+Xft.hintstyle: hintslight
+Xft.rgba: rgb
+Xft.lcdfilter: lcddefault
+Xcursor.size: 30

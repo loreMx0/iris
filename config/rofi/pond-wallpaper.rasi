@@ -1,0 +1,88 @@
+@import "pond-base.rasinc"
+
+window {
+    width: 780px;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    orientation:  horizontal;
+    expand:       false;
+    padding:      12px 16px;
+    spacing:      10px;
+    border:       0px 0px 1px 0px;
+    border-color: @border-inner;
+    children:     [ prompt, entry ];
+}
+
+prompt {
+    expand:         false;
+    font:           "P052 13";
+    text-color:     @accent;
+    vertical-align: 0.5;
+}
+
+entry {
+    font:              "P052 12";
+    placeholder:       "Search...";
+    placeholder-color: @fg-muted;
+    vertical-align:    0.5;
+}
+
+listview {
+    padding:       10px;
+    columns:       3;
+    lines:         2;
+    flow:          horizontal;
+    fixed-columns: true;
+    fixed-height:  true;
+    spacing:       8px;
+    scrollbar:     false;
+}
+
+element {
+    orientation:      vertical;
+    padding:          8px;
+    spacing:          6px;
+    border:           1px;
+    border-color:     @border-inner;
+    background-color: @bg-elevated;
+    children:         [ element-icon, element-text ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @bg-elevated;
+    border-color:     @border-inner;
+    text-color:       @fg-muted;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @bg-active;
+    border-color:     @accent;
+    text-color:       @accent;
+}
+
+element selected.normal,
+element selected.active {
+    background-color: @bg-selected;
+    border-color:     @border-selected;
+    text-color:       @fg;
+}
+
+element-icon {
+    size:             180px;
+    squared:          false;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+}
+
+element-text {
+    font:             "Adwaita Sans 10";
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+}

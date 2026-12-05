@@ -1,0 +1,1140 @@
+#!/usr/bin/env python3
+"""
+Chrysalis Theme Sync (R2) — Automatic wallpaper-driven dynamic theming engine.
+Extracts a harmonized Material You 3 palette from the active wallpaper using
+matugen (with Pillow fallback) and atomically applies it across:
+  Rofi, Waybar, Hyprlock, Hyprland, Kitty, Mako, GTK 3/4, and Btop.
+Strict 0px sharp-corner geometry everywhere.
+"""
+
+from __future__ import annotations
+
+import argparse
+import colorsys
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Any
+
+HOME = Path.home()
+CONFIG = HOME / ".config"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", str(HOME / ".cache")))
+CHRYSALIS_CACHE = CACHE / "chrysalis"
+WALL_STATE = CACHE / "current_wallpaper"
+WALL_SYMLINK = CHRYSALIS_CACHE / "current_wallpaper"
+PALETTE_JSON = CHRYSALIS_CACHE / "palette.json"
+WALL_DIR = HOME / "Pictures" / "wallpapers"
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def atomic_write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+        os.chmod(tmp_name, 0o644)
+        os.replace(tmp_name, path)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def hex_to_rgb(hex_str: str) -> tuple[int, int, int]:
+    h = hex_str.strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def rgb_to_hex(r: int, g: int, b: int) -> str:
+    return f"#{max(0, min(255, r)):02x}{max(0, min(255, g)):02x}{max(0, min(255, b)):02x}"
+
+
+def shift_hsv(hex_str: str, dh: float = 0.0, ds: float = 0.0, dv: float = 0.0) -> str:
+    r, g, b = hex_to_rgb(hex_str)
+    h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+    nr, ng, nb = colorsys.hsv_to_rgb(
+        (h + dh) % 1.0,
+        max(0.0, min(1.0, s + ds)),
+        max(0.0, min(1.0, v + dv)),
+    )
+    return rgb_to_hex(int(round(nr * 255)), int(round(ng * 255)), int(round(nb * 255)))
+
+
+def rgba_css(hex_str: str, alpha: float) -> str:
+    r, g, b = hex_to_rgb(hex_str)
+    return f"rgba({r}, {g}, {b}, {alpha:.2f})"
+
+
+def rgba_rofi(hex_str: str, alpha_pct: int) -> str:
+    r, g, b = hex_to_rgb(hex_str)
+    return f"rgba ( {r}, {g}, {b}, {alpha_pct} % )"
+
+
+def rgba_hypr(hex_str: str, alpha: float = 1.0) -> str:
+    h = hex_str.strip().lstrip("#")
+    a = max(0, min(255, int(round(alpha * 255))))
+    return f"rgba({h}{a:02x})"
+
+
+def hex_mako(hex_str: str, alpha: float = 1.0) -> str:
+    h = hex_str.strip().lstrip("#")
+    a = max(0, min(255, int(round(alpha * 255))))
+    return f"#{h}{a:02x}"
+
+
+def detect_live_wallpaper() -> Path | None:
+    if shutil.which("awww"):
+        try:
+            out = subprocess.check_output(
+                ["awww", "query"], text=True, stderr=subprocess.DEVNULL, timeout=2
+            )
+            for line in out.splitlines():
+                if "image:" in line:
+                    cand = Path(line.split("image:", 1)[1].strip())
+                    if cand.is_file():
+                        return cand
+        except Exception:
+            pass
+
+    try:
+        out = subprocess.check_output(["ps", "-eo", "args"], text=True, timeout=2)
+        for line in out.splitlines():
+            if "swaybg" in line and " -i " in line:
+                parts = line.split()
+                for idx, tok in enumerate(parts):
+                    if tok == "-i" and idx + 1 < len(parts):
+                        cand = Path(parts[idx + 1])
+                        if cand.is_file():
+                            return cand
+    except Exception:
+        pass
+
+    if WALL_STATE.is_file():
+        cand = Path(WALL_STATE.read_text(encoding="utf-8").strip())
+        if cand.is_file():
+            return cand
+
+    if WALL_DIR.is_dir():
+        imgs = sorted(
+            p for p in WALL_DIR.iterdir()
+            if p.is_file() and p.suffix.lower() in IMAGE_EXTS
+        )
+        if imgs:
+            return imgs[0]
+    return None
+
+
+def pick_random_wallpaper(exclude: Path | None = None) -> Path | None:
+    if not WALL_DIR.is_dir():
+        return None
+    imgs = [
+        p for p in WALL_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in IMAGE_EXTS
+    ]
+    if not imgs:
+        return None
+    if exclude and len(imgs) > 1:
+        imgs = [p for p in imgs if p.resolve() != exclude.resolve()]
+    return random.choice(imgs)
+
+
+def set_desktop_wallpaper(wallpaper: Path) -> None:
+    atomic_write(WALL_STATE, f"{wallpaper}\n")
+
+    awww_running = subprocess.run(
+        ["pgrep", "-x", "awww-daemon"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    ).returncode == 0
+
+    if awww_running and shutil.which("awww"):
+        subprocess.run(
+            [
+                "awww", "img", str(wallpaper),
+                "--transition-type", "grow",
+                "--transition-pos", "top-right",
+                "--transition-duration", "0.65",
+                "--transition-fps", "60",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    elif shutil.which("swaybg") and os.environ.get("WAYLAND_DISPLAY"):
+        subprocess.run(
+            ["pkill", "-x", "swaybg"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        time.sleep(0.08)
+        subprocess.Popen(
+            ["swaybg", "-i", str(wallpaper), "-m", "fill"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+
+    if os.environ.get("DISPLAY") and shutil.which("feh"):
+        subprocess.run(
+            ["feh", "--no-fehbg", "--bg-fill", str(wallpaper)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+
+def detect_wallpaper_mode(wallpaper: Path) -> str:
+    try:
+        from PIL import Image
+        with Image.open(wallpaper) as img:
+            small = img.convert("RGB").resize((48, 48))
+            pixels = list(small.getdata())
+            avg_lum = sum(
+                (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
+                for r, g, b in pixels
+            ) / max(1, len(pixels))
+            return "light" if avg_lum > 0.68 else "dark"
+    except Exception:
+        return "dark"
+
+
+def extract_palette_matugen(wallpaper: Path, mode: str, scheme: str) -> dict[str, Any] | None:
+    if not shutil.which("matugen"):
+        return None
+    cmd = [
+        "matugen", "image", str(wallpaper),
+        "--source-color-index", "0",
+        "-m", mode,
+        "-t", f"scheme-{scheme}",
+        "-j", "hex",
+        "--dry-run",
+    ]
+    try:
+        out = subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL, timeout=15)
+        raw = json.loads(out)
+        colors_raw = raw.get("colors", {})
+        base16_raw = raw.get("base16", {})
+
+        def get_c(name: str, fallback: str) -> str:
+            entry = colors_raw.get(name, {})
+            if isinstance(entry, dict):
+                sub = entry.get(mode) or entry.get("default") or {}
+                if isinstance(sub, dict) and "color" in sub:
+                    return sub["color"]
+            return fallback
+
+        base16: dict[str, str] = {}
+        for k, entry in base16_raw.items():
+            if isinstance(entry, dict):
+                sub = entry.get(mode) or entry.get("default") or {}
+                if isinstance(sub, dict) and "color" in sub:
+                    base16[k] = sub["color"]
+
+        return {
+            "mode": mode,
+            "scheme": scheme,
+            "background": get_c("background", "#111318"),
+            "surface": get_c("surface", "#111318"),
+            "surface_dim": get_c("surface_dim", "#0c0e13"),
+            "surface_container_lowest": get_c("surface_container_lowest", "#0c0e13"),
+            "surface_container_low": get_c("surface_container_low", "#191c22"),
+            "surface_container": get_c("surface_container", "#1d2026"),
+            "surface_container_high": get_c("surface_container_high", "#282a30"),
+            "surface_container_highest": get_c("surface_container_highest", "#33353b"),
+            "on_surface": get_c("on_surface", "#e2e2e9"),
+            "on_surface_variant": get_c("on_surface_variant", "#c4c6d0"),
+            "outline": get_c("outline", "#8e9099"),
+            "outline_variant": get_c("outline_variant", "#44474e"),
+            "primary": get_c("primary", "#adc6ff"),
+            "on_primary": get_c("on_primary", "#102f60"),
+            "primary_container": get_c("primary_container", "#2b4678"),
+            "on_primary_container": get_c("on_primary_container", "#d8e2ff"),
+            "secondary": get_c("secondary", "#bfc6dc"),
+            "on_secondary": get_c("on_secondary", "#293041"),
+            "secondary_container": get_c("secondary_container", "#3f4759"),
+            "tertiary": get_c("tertiary", "#debcdf"),
+            "on_tertiary": get_c("on_tertiary", "#402843"),
+            "error": get_c("error", "#ffb4ab"),
+            "on_error": get_c("on_error", "#690005"),
+            "error_container": get_c("error_container", "#93000a"),
+            "shadow": get_c("shadow", "#000000"),
+            "base16": base16,
+        }
+    except Exception:
+        return None
+
+
+def extract_palette_pillow(wallpaper: Path, mode: str, scheme: str) -> dict[str, Any]:
+    accent_h, accent_s = 0.58, 0.55
+    try:
+        from PIL import Image
+        with Image.open(wallpaper) as img:
+            small = img.convert("RGB").resize((64, 64))
+            best = (0.0, 0.58, 0.55)
+            for r, g, b in small.getdata():
+                h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+                score = s * (1.0 - abs(v - 0.65))
+                if score > best[0]:
+                    best = (score, h, max(0.35, min(0.75, s)))
+            accent_h, accent_s = best[1], best[2]
+    except Exception:
+        pass
+
+    def hsv_hex(h: float, s: float, v: float) -> str:
+        r, g, b = colorsys.hsv_to_rgb(h % 1.0, max(0.0, min(1.0, s)), max(0.0, min(1.0, v)))
+        return rgb_to_hex(int(r * 255), int(g * 255), int(b * 255))
+
+    is_dark = mode == "dark"
+    primary = hsv_hex(accent_h, accent_s, 0.88 if is_dark else 0.48)
+    secondary = hsv_hex(accent_h + 0.08, accent_s * 0.65, 0.82 if is_dark else 0.44)
+    tertiary = hsv_hex(accent_h + 0.18, accent_s * 0.72, 0.85 if is_dark else 0.46)
+    bg = hsv_hex(accent_h, 0.14, 0.08) if is_dark else hsv_hex(accent_h, 0.06, 0.96)
+    surf = hsv_hex(accent_h, 0.14, 0.12) if is_dark else hsv_hex(accent_h, 0.07, 0.92)
+    surf_hi = hsv_hex(accent_h, 0.16, 0.18) if is_dark else hsv_hex(accent_h, 0.09, 0.86)
+    fg = "#e8eaf0" if is_dark else "#181b20"
+    fg_var = "#aeb4c2" if is_dark else "#4a505c"
+
+    return {
+        "mode": mode,
+        "scheme": scheme,
+        "background": bg,
+        "surface": bg,
+        "surface_dim": bg,
+        "surface_container_lowest": bg,
+        "surface_container_low": surf,
+        "surface_container": surf,
+        "surface_container_high": surf_hi,
+        "surface_container_highest": surf_hi,
+        "on_surface": fg,
+        "on_surface_variant": fg_var,
+        "outline": fg_var,
+        "outline_variant": surf_hi,
+        "primary": primary,
+        "on_primary": "#0e1218" if is_dark else "#ffffff",
+        "primary_container": hsv_hex(accent_h, accent_s * 0.7, 0.28 if is_dark else 0.85),
+        "on_primary_container": fg,
+        "secondary": secondary,
+        "on_secondary": "#0e1218" if is_dark else "#ffffff",
+        "secondary_container": surf_hi,
+        "tertiary": tertiary,
+        "on_tertiary": "#0e1218" if is_dark else "#ffffff",
+        "error": "#f28b82" if is_dark else "#ba1a1a",
+        "on_error": "#2e0808" if is_dark else "#ffffff",
+        "error_container": "#6e1717" if is_dark else "#ffdad6",
+        "shadow": "#000000",
+        "base16": {},
+    }
+
+
+def write_themed_butterfly(p: dict[str, Any]) -> None:
+    """Dynamically tint ~/.config/rofi/butterfly.png to match the active palette."""
+    src = CONFIG / "fastfetch" / "butterfly.png"
+    dst = CONFIG / "rofi" / "butterfly.png"
+    if not src.is_file():
+        return
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(src) as im:
+            rgba = im.convert("RGBA")
+            alpha = rgba.getchannel("A")
+            gray = ImageOps.autocontrast(rgba.convert("L"), cutoff=1)
+
+            shadow_col = p["surface_container_lowest"] if p["mode"] == "dark" else p["primary_container"]
+            mid_col = p["primary"]
+            hi_col = p["on_primary_container"] if p["mode"] == "dark" else p["surface_container_lowest"]
+
+            tinted = ImageOps.colorize(
+                gray,
+                black=shadow_col,
+                mid=mid_col,
+                white=hi_col,
+                blackpoint=15,
+                midpoint=135,
+                whitepoint=248,
+            ).convert("RGBA")
+            tinted.putalpha(alpha)
+
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            fd, tmp_name = tempfile.mkstemp(prefix=".butterfly.", suffix=".png", dir=str(dst.parent))
+            os.close(fd)
+            try:
+                tinted.save(tmp_name, "PNG")
+                os.chmod(tmp_name, 0o644)
+                os.replace(tmp_name, dst)
+            except Exception:
+                try:
+                    os.unlink(tmp_name)
+                except OSError:
+                    pass
+                raise
+    except Exception:
+        pass
+
+
+def write_rofi_colors(p: dict[str, Any], wall_name: str) -> None:
+    is_dark = p["mode"] == "dark"
+    glass_a = 86 if is_dark else 90
+    card_a = 74 if is_dark else 82
+    sel_a = 24 if is_dark else 20
+    border_a = 45 if is_dark else 52
+
+    content = f"""/* Chrysalis Rofi Colors — Auto-generated from {wall_name} ({p['mode']}) */
+* {{
+    bg-glass:         {rgba_rofi(p['surface_container_lowest'], glass_a)};
+    bg-panel:         {rgba_rofi(p['surface_container_low'], card_a)};
+    bg-surface:       {rgba_rofi(p['surface_container'], 88)};
+    bg-elevated:      {rgba_rofi(p['surface_container_high'], 94)};
+    bg-selected:      {rgba_rofi(p['primary'], sel_a)};
+    bg-active:        {rgba_rofi(p['secondary'], 22)};
+    bg-urgent:        {rgba_rofi(p['error'], 22)};
+
+    fg:               {p['on_surface']};
+    fg-muted:         {p['on_surface_variant']};
+    fg-dim:           {p['outline']};
+
+    accent:           {p['primary']};
+    accent-fg:        {p['on_primary']};
+    accent-soft:      {rgba_rofi(p['primary'], 18)};
+    secondary:        {p['secondary']};
+    tertiary:         {p['tertiary']};
+    danger:           {p['error']};
+
+    border-outer:     {rgba_rofi(p['primary'], border_a)};
+    border-subtle:    {rgba_rofi(p['outline_variant'], 68)};
+    border-selected:  {p['primary']};
+}}
+"""
+    atomic_write(CONFIG / "rofi" / "colors.rasi", content)
+
+
+def write_waybar_colors(p: dict[str, Any], wall_name: str) -> None:
+    is_dark = p["mode"] == "dark"
+    island_a = 0.80 if is_dark else 0.88
+    pill_a = 0.64 if is_dark else 0.74
+    border_a = 0.48 if is_dark else 0.55
+    warn_hex = "#e8b96b" if is_dark else "#9a5d00"
+
+    content = f"""/* Chrysalis Waybar Colors — Auto-generated from {wall_name} ({p['mode']}) */
+@define-color surface_glass {rgba_css(p['surface_container_lowest'], island_a)};
+@define-color surface_pill {rgba_css(p['surface_container'], pill_a)};
+@define-color surface_hover {rgba_css(p['surface_container_high'], 0.88)};
+@define-color surface_solid {p['surface_container']};
+
+@define-color fg {p['on_surface']};
+@define-color fg_muted {p['on_surface_variant']};
+@define-color fg_dim {p['outline']};
+
+@define-color primary {p['primary']};
+@define-color on_primary {p['on_primary']};
+@define-color primary_soft {rgba_css(p['primary'], 0.18)};
+@define-color secondary {p['secondary']};
+@define-color tertiary {p['tertiary']};
+@define-color warn {warn_hex};
+@define-color danger {p['error']};
+@define-color on_danger {p['on_error']};
+@define-color danger_soft {rgba_css(p['error'], 0.22)};
+
+@define-color outline_accent {rgba_css(p['primary'], border_a)};
+@define-color outline_subtle {rgba_css(p['outline_variant'], 0.60)};
+"""
+    atomic_write(CONFIG / "waybar" / "colors.css", content)
+
+
+def write_hyprlock_colors(p: dict[str, Any], wall_name: str) -> None:
+    is_dark = p["mode"] == "dark"
+    bg_brightness = "0.70" if is_dark else "0.86"
+    placeholder_hex = p["on_surface_variant"].lstrip("#")
+    content = f"""# Chrysalis Hyprlock Colors — Auto-generated from {wall_name} ({p['mode']})
+$chrysalis_bg            = {rgba_hypr(p['surface_container_lowest'], 0.94)}
+$chrysalis_glass         = {rgba_hypr(p['surface_container_low'], 0.72 if is_dark else 0.82)}
+$chrysalis_glass_strong  = {rgba_hypr(p['surface_container'], 0.86 if is_dark else 0.92)}
+$chrysalis_fg            = {rgba_hypr(p['on_surface'], 1.0)}
+$chrysalis_fg_muted      = {rgba_hypr(p['on_surface_variant'], 0.92)}
+$chrysalis_accent        = {rgba_hypr(p['primary'], 1.0)}
+$chrysalis_accent_soft   = {rgba_hypr(p['primary'], 0.55)}
+$chrysalis_secondary     = {rgba_hypr(p['secondary'], 1.0)}
+$chrysalis_tertiary      = {rgba_hypr(p['tertiary'], 1.0)}
+$chrysalis_border        = {rgba_hypr(p['outline_variant'], 0.70)}
+$chrysalis_error         = {rgba_hypr(p['error'], 1.0)}
+$chrysalis_shadow        = {rgba_hypr(p['shadow'], 0.50 if is_dark else 0.25)}
+$chrysalis_bg_brightness = {bg_brightness}
+$chrysalis_placeholder   = <span foreground="##{placeholder_hex}"><i>Enter passphrase...</i></span>
+"""
+    atomic_write(CONFIG / "hypr" / "hyprlock-colors.conf", content)
+
+
+def write_hyprland_colors(p: dict[str, Any], wall_name: str) -> None:
+    active1 = rgba_hypr(p["primary"], 0.95)
+    active2 = rgba_hypr(p["tertiary"], 0.88)
+    inactive = rgba_hypr(p["outline_variant"], 0.58)
+    shadow = rgba_hypr(p["shadow"], 0.42)
+
+    content = f"""-- Chrysalis Hyprland Colors — Auto-generated from {wall_name} ({p['mode']})
+hl.config({{
+    general = {{
+        col = {{
+            active_border = {{ colors = {{ "{active1}", "{active2}" }}, angle = 45 }},
+            inactive_border = "{inactive}",
+        }},
+    }},
+
+}})
+"""
+    atomic_write(CONFIG / "hypr" / "chrysalis-colors.lua", content)
+
+    if shutil.which("hyprctl"):
+        cmds = [
+            f"keyword general:col.active_border {active1} {active2} 45deg",
+            f"keyword general:col.inactive_border {inactive}",
+        ]
+        subprocess.run(
+            ["hyprctl", "--batch", "; ".join(cmds)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+
+def write_kitty_colors(p: dict[str, Any], wall_name: str) -> None:
+    is_dark = p["mode"] == "dark"
+    dv_hi = 0.12 if is_dark else -0.10
+
+    # Semantic ANSI hues harmonized with wallpaper palette (guaranteed legible contrast)
+    c_red = p["error"]
+    c_green = "#8fd5a6" if is_dark else "#2d7a4d"
+    c_yellow = "#e8c47a" if is_dark else "#9a6b00"
+    c_blue = p["primary"]
+    c_magenta = shift_hsv(p["tertiary"], dh=0.14, ds=0.14) if is_dark else "#7b4ea3"
+    c_cyan = p["tertiary"] if p["tertiary"].lower() != p["primary"].lower() else shift_hsv(p["primary"], dh=-0.10, ds=0.08)
+
+    content = f"""# Chrysalis Kitty Colors — Auto-generated from {wall_name} ({p['mode']})
+background              {p['surface_container_lowest']}
+foreground              {p['on_surface']}
+cursor                  {p['primary']}
+cursor_text_color       {p['on_primary']}
+selection_background    {p['primary_container']}
+selection_foreground    {p['on_primary_container']}
+url_color               {p['primary']}
+
+active_border_color     {p['primary']}
+inactive_border_color   {p['outline_variant']}
+active_tab_background   {p['primary']}
+active_tab_foreground   {p['on_primary']}
+inactive_tab_background {p['surface_container']}
+inactive_tab_foreground {p['on_surface_variant']}
+
+color0  {p['surface_container']}
+color8  {p['outline']}
+color1  {c_red}
+color9  {shift_hsv(c_red, ds=0.08, dv=dv_hi)}
+color2  {c_green}
+color10 {shift_hsv(c_green, ds=0.08, dv=dv_hi)}
+color3  {c_yellow}
+color11 {shift_hsv(c_yellow, ds=0.08, dv=dv_hi)}
+color4  {c_blue}
+color12 {shift_hsv(c_blue, ds=0.08, dv=dv_hi)}
+color5  {c_magenta}
+color13 {shift_hsv(c_magenta, ds=0.08, dv=dv_hi)}
+color6  {c_cyan}
+color14 {shift_hsv(c_cyan, ds=0.08, dv=dv_hi)}
+color7  {p['on_surface_variant']}
+color15 {p['on_surface']}
+"""
+    atomic_write(CONFIG / "kitty" / "chrysalis-colors.conf", content)
+    subprocess.run(["pkill", "-SIGUSR1", "-x", "kitty"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def write_mako_config(p: dict[str, Any], wall_name: str) -> None:
+    is_dark = p["mode"] == "dark"
+    content = f"""# Chrysalis Mako Config (0px sharp corners) — Auto-generated from {wall_name} ({p['mode']})
+font=Adwaita Sans 10.5
+width=340
+height=130
+margin=14
+padding=14,16
+border-size=1
+border-radius=0
+icons=1
+max-icon-size=40
+default-timeout=4500
+ignore-timeout=0
+layer=overlay
+anchor=top-right
+
+background-color={hex_mako(p['surface_container_lowest'], 0.88 if is_dark else 0.92)}
+text-color={hex_mako(p['on_surface'], 1.0)}
+border-color={hex_mako(p['primary'], 0.60)}
+progress-color=over {hex_mako(p['primary'], 0.30)}
+
+[urgency=low]
+border-color={hex_mako(p['outline_variant'], 0.65)}
+default-timeout=3000
+
+[urgency=high]
+border-color={hex_mako(p['error'], 0.92)}
+default-timeout=0
+"""
+    atomic_write(CONFIG / "mako" / "config", content)
+    if shutil.which("makoctl"):
+        subprocess.run(["makoctl", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def write_gtk_colors(p: dict[str, Any], wall_name: str) -> None:
+    is_dark = p["mode"] == "dark"
+    gtk4_css = f"""/* Chrysalis GTK4 / Libadwaita Theme — Auto-generated from {wall_name} ({p['mode']}) */
+@define-color accent_color {p['primary']};
+@define-color accent_bg_color {p['primary']};
+@define-color accent_fg_color {p['on_primary']};
+@define-color destructive_color {p['error']};
+@define-color destructive_bg_color {p['error']};
+@define-color destructive_fg_color {p['on_error']};
+@define-color window_bg_color {p['surface']};
+@define-color window_fg_color {p['on_surface']};
+@define-color view_bg_color {p['surface_container_lowest']};
+@define-color view_fg_color {p['on_surface']};
+@define-color headerbar_bg_color {p['surface_container']};
+@define-color headerbar_fg_color {p['on_surface']};
+@define-color headerbar_backdrop_color {p['surface_container_low']};
+@define-color headerbar_border_color {p['outline_variant']};
+@define-color sidebar_bg_color {p['surface_container_low']};
+@define-color sidebar_fg_color {p['on_surface']};
+@define-color sidebar_backdrop_color {p['surface_container_lowest']};
+@define-color sidebar_shade_color {rgba_css(p['shadow'], 0.25)};
+@define-color secondary_sidebar_bg_color {p['surface_container_low']};
+@define-color secondary_sidebar_fg_color {p['on_surface']};
+@define-color card_bg_color {p['surface_container']};
+@define-color card_fg_color {p['on_surface']};
+@define-color dialog_bg_color {p['surface_container']};
+@define-color dialog_fg_color {p['on_surface']};
+@define-color popover_bg_color {p['surface_container_high']};
+@define-color popover_fg_color {p['on_surface']};
+@define-color thumbnail_bg_color {p['surface_container_high']};
+@define-color thumbnail_fg_color {p['on_surface']};
+
+:root {{
+    --accent-bg-color: {p['primary']};
+    --accent-fg-color: {p['on_primary']};
+    --accent-color: {p['primary']};
+    --destructive-bg-color: {p['error']};
+    --destructive-fg-color: {p['on_error']};
+    --destructive-color: {p['error']};
+    --window-bg-color: {p['surface']};
+    --window-fg-color: {p['on_surface']};
+    --view-bg-color: {p['surface_container_lowest']};
+    --view-fg-color: {p['on_surface']};
+    --headerbar-bg-color: {p['surface_container']};
+    --headerbar-fg-color: {p['on_surface']};
+    --headerbar-backdrop-color: {p['surface_container_low']};
+    --sidebar-bg-color: {p['surface_container_low']};
+    --sidebar-fg-color: {p['on_surface']};
+    --sidebar-backdrop-color: {p['surface_container_lowest']};
+    --secondary-sidebar-bg-color: {p['surface_container_low']};
+    --secondary-sidebar-fg-color: {p['on_surface']};
+    --card-bg-color: {p['surface_container']};
+    --card-fg-color: {p['on_surface']};
+    --dialog-bg-color: {p['surface_container']};
+    --dialog-fg-color: {p['on_surface']};
+    --popover-bg-color: {p['surface_container_high']};
+    --popover-fg-color: {p['on_surface']};
+    --window-radius: 0px;
+    --card-radius: 0px;
+}}
+
+window, decoration, .titlebar, headerbar, popover, menu, button, entry, .card,
+switch, slider, progressbar, trough, row, list, dialog, toast, .navigation-sidebar {{
+    border-radius: 0px;
+    box-shadow: none;
+}}
+"""
+
+    gtk3_css = f"""/* Chrysalis GTK3 Theme — Auto-generated from {wall_name} ({p['mode']}) */
+@define-color theme_bg_color {p['surface']};
+@define-color theme_fg_color {p['on_surface']};
+@define-color theme_base_color {p['surface_container_lowest']};
+@define-color theme_text_color {p['on_surface']};
+@define-color theme_selected_bg_color {p['primary']};
+@define-color theme_selected_fg_color {p['on_primary']};
+@define-color insensitive_bg_color {p['surface_container_low']};
+@define-color insensitive_fg_color {p['outline']};
+@define-color borders {p['outline_variant']};
+@define-color accent_color {p['primary']};
+@define-color accent_bg_color {p['primary']};
+@define-color accent_fg_color {p['on_primary']};
+
+window, .background {{
+    background-color: {p['surface']};
+    color: {p['on_surface']};
+}}
+
+.view, iconview, treeview.view, textview text {{
+    background-color: {p['surface_container_lowest']};
+    color: {p['on_surface']};
+}}
+
+.view:selected, iconview:selected, treeview.view:selected, row:selected {{
+    background-color: {p['primary']};
+    color: {p['on_primary']};
+}}
+
+headerbar, .titlebar, menubar, toolbar {{
+    background-color: {p['surface_container']};
+    color: {p['on_surface']};
+    border-color: {p['outline_variant']};
+}}
+
+placessidebar, .sidebar, .sidebar list, .sidebar row {{
+    background-color: {p['surface_container_low']};
+    color: {p['on_surface']};
+}}
+
+window, decoration, .titlebar, headerbar, popover, menu, button, entry,
+switch, slider, progressbar, trough, row, list, dialog {{
+    border-radius: 0px;
+    box-shadow: none;
+}}
+"""
+
+    for ver, css_body in (("gtk-3.0", gtk3_css), ("gtk-4.0", gtk4_css)):
+        ver_dir = CONFIG / ver
+        atomic_write(ver_dir / "chrysalis-colors.css", css_body)
+
+        # Write BOTH gtk.css and gtk-dark.css (removing static Catppuccin symlinks)
+        for fname in ("gtk.css", "gtk-dark.css"):
+            target_css = ver_dir / fname
+            if target_css.is_symlink():
+                target_css.unlink()
+            atomic_write(target_css, '@import url("chrysalis-colors.css");\n')
+
+        settings_ini = ver_dir / "settings.ini"
+        if settings_ini.is_file():
+            txt = settings_ini.read_text(encoding="utf-8")
+            pref = "1" if is_dark else "0"
+            if "gtk-application-prefer-dark-theme=" in txt:
+                txt = re.sub(
+                    r"gtk-application-prefer-dark-theme=\d",
+                    f"gtk-application-prefer-dark-theme={pref}",
+                    txt,
+                )
+            else:
+                txt = txt.rstrip() + f"\ngtk-application-prefer-dark-theme={pref}\n"
+            atomic_write(settings_ini, txt)
+
+    if shutil.which("gsettings"):
+        scheme_val = "prefer-dark" if is_dark else "prefer-light"
+        subprocess.run(
+            ["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", scheme_val],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+
+def write_openbox_and_x11_themes(p: dict[str, Any], wall_name: str) -> None:
+    """Sync Openbox themerc, Polybar colors.ini, and Dunst dunstrc (strict 0px corners)."""
+    is_dark = p["mode"] == "dark"
+    alpha_hex = "cc" if is_dark else "de"
+    bg_hex = p["surface_container_lowest"].lstrip("#")
+
+    # 1. Polybar colors.ini
+    polybar_ini = f"""; Chrysalis Polybar Colors — Auto-generated from {wall_name} ({p['mode']})
+[colors]
+surface_glass = #{alpha_hex}{bg_hex}
+surface_solid = {p['surface_container']}
+fg = {p['on_surface']}
+fg_muted = {p['on_surface_variant']}
+fg_dim = {p['outline']}
+primary = {p['primary']}
+on_primary = {p['on_primary']}
+secondary = {p['secondary']}
+tertiary = {p['tertiary']}
+danger = {p['error']}
+on_danger = {p['on_error']}
+"""
+    atomic_write(CONFIG / "polybar" / "colors.ini", polybar_ini)
+
+    # 2. Openbox Chrysalis themerc
+    ob_theme = f"""# Chrysalis Openbox Theme — Auto-generated from {wall_name} ({p['mode']})
+border.width: 0
+padding.width: 6
+padding.height: 4
+window.handle.width: 0
+window.client.padding.width: 0
+window.client.padding.height: 0
+menu.overlap.x: 0
+menu.overlap.y: 0
+menu.border.width: 1
+menu.border.color: {p['primary']}
+menu.separator.color: {p['outline_variant']}
+
+window.active.title.bg: flat solid
+window.active.title.bg.color: {p['surface_container']}
+window.active.label.bg: parentrelative
+window.active.label.text.color: {p['primary']}
+window.active.button.unpressed.bg: parentrelative
+window.active.button.unpressed.image.color: {p['on_surface']}
+window.active.button.hover.bg: flat solid
+window.active.button.hover.bg.color: {p['primary']}
+window.active.button.hover.image.color: {p['on_primary']}
+window.active.button.pressed.bg: flat solid
+window.active.button.pressed.bg.color: {p['secondary']}
+window.active.button.pressed.image.color: {p['on_secondary']}
+
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: {p['surface_container_lowest']}
+window.inactive.label.bg: parentrelative
+window.inactive.label.text.color: {p['outline']}
+window.inactive.button.unpressed.bg: parentrelative
+window.inactive.button.unpressed.image.color: {p['outline']}
+
+menu.title.bg: flat solid
+menu.title.bg.color: {p['surface_container']}
+menu.title.text.color: {p['primary']}
+menu.title.text.justify: left
+menu.items.bg: flat solid
+menu.items.bg.color: {p['surface_container_lowest']}
+menu.items.text.color: {p['on_surface']}
+menu.items.disabled.text.color: {p['outline']}
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: {p['primary']}
+menu.items.active.text.color: {p['on_primary']}
+
+osd.border.width: 1
+osd.border.color: {p['primary']}
+osd.bg: flat solid
+osd.bg.color: {p['surface_container_lowest']}
+osd.label.bg: parentrelative
+osd.label.text.color: {p['on_surface']}
+osd.hilight.bg: flat solid
+osd.hilight.bg.color: {p['primary']}
+osd.unhilight.bg: flat solid
+osd.unhilight.bg.color: {p['surface_container_high']}
+"""
+    atomic_write(HOME / ".themes" / "Chrysalis" / "openbox-3" / "themerc", ob_theme)
+
+    # 3. Dunst X11 Notifications (0px sharp corners)
+    dunstrc = f"""# Chrysalis Dunst Config — Auto-generated from {wall_name} ({p['mode']})
+[global]
+    font = Adwaita Sans 10.5
+    width = 340
+    height = 130
+    origin = top-right
+    offset = 14x40
+    frame_width = 1
+    frame_color = "{p['primary']}"
+    separator_color = frame
+    corner_radius = 0
+    padding = 14
+    horizontal_padding = 16
+    icon_position = left
+    max_icon_size = 40
+    timeout = 5
+
+[urgency_low]
+    background = "{p['surface_container_lowest']}"
+    foreground = "{p['on_surface_variant']}"
+    frame_color = "{p['outline_variant']}"
+
+[urgency_normal]
+    background = "{p['surface_container_lowest']}"
+    foreground = "{p['on_surface']}"
+    frame_color = "{p['primary']}"
+
+[urgency_critical]
+    background = "{p['surface_container_lowest']}"
+    foreground = "{p['error']}"
+    frame_color = "{p['error']}"
+    timeout = 0
+"""
+    atomic_write(CONFIG / "dunst" / "dunstrc", dunstrc)
+
+    if subprocess.run(["pgrep", "-x", "openbox"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+        subprocess.run(["openbox", "--reconfigure"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if subprocess.run(["pgrep", "-x", "polybar"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+        subprocess.run(["polybar-msg", "cmd", "restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if subprocess.run(["pgrep", "-x", "dunst"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0 and shutil.which("dunstctl"):
+        subprocess.run(["dunstctl", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def write_niri_colors(p: dict[str, Any], wall_name: str) -> None:
+    """Sync Niri dynamic background, tab indicator, and insert-hint colors."""
+    niri_dir = CONFIG / "niri"
+    if not niri_dir.is_dir():
+        return
+    hint_rgba = p["primary"].rstrip() + "44"
+    content = f"""// Chrysalis Niri Dynamic Colors — Auto-generated from {wall_name} ({p['mode']})
+layout {{
+    background-color "{p['surface_container_lowest']}"
+    tab-indicator {{
+        active-color "{p['primary']}"
+        inactive-color "{p['outline_variant']}"
+        urgent-color "{p['error']}"
+    }}
+    insert-hint {{
+        color "{hint_rgba}"
+    }}
+}}
+"""
+    atomic_write(niri_dir / "colors.kdl", content)
+
+
+def write_river_colors(p: dict[str, Any], wall_name: str) -> None:
+    """Sync River dynamic background and border colors and live-apply when running."""
+    river_dir = CONFIG / "river"
+    if not river_dir.is_dir():
+        return
+    bg = "0x" + p["surface_container_lowest"].lstrip("#")
+    focused = "0x" + p["primary"].lstrip("#")
+    unfocused = "0x" + p["outline_variant"].lstrip("#")
+    urgent = "0x" + p["error"].lstrip("#")
+    content = f"""#!/usr/bin/env bash
+# Chrysalis River Dynamic Colors — Auto-generated from {wall_name} ({p['mode']})
+riverctl background-color {bg}
+riverctl border-color-focused {focused}
+riverctl border-color-unfocused {unfocused}
+riverctl border-color-urgent {urgent}
+"""
+    atomic_write(river_dir / "colors.sh", content)
+    if subprocess.run(["pgrep", "-x", "river"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0 and shutil.which("riverctl"):
+        for args in (
+            ["riverctl", "background-color", bg],
+            ["riverctl", "border-color-focused", focused],
+            ["riverctl", "border-color-unfocused", unfocused],
+            ["riverctl", "border-color-urgent", urgent],
+        ):
+            subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def write_btop_theme(p: dict[str, Any], wall_name: str) -> None:
+    theme_path = CONFIG / "btop" / "themes" / "chrysalis.theme"
+    content = f"""# Chrysalis Btop Theme — Auto-generated from {wall_name} ({p['mode']})
+theme[main_bg]="{p['surface_container_lowest']}"
+theme[main_fg]="{p['on_surface']}"
+theme[title]="{p['primary']}"
+theme[hi_fg]="{p['primary']}"
+theme[selected_bg]="{p['primary_container']}"
+theme[selected_fg]="{p['on_primary_container']}"
+theme[inactive_fg]="{p['outline']}"
+theme[graph_text]="{p['on_surface_variant']}"
+theme[meter_bg]="{p['surface_container_high']}"
+theme[proc_misc]="{p['tertiary']}"
+theme[cpu_box]="{p['outline_variant']}"
+theme[mem_box]="{p['outline_variant']}"
+theme[net_box]="{p['outline_variant']}"
+theme[proc_box]="{p['outline_variant']}"
+theme[div_line]="{p['outline_variant']}"
+theme[temp_start]="{p['secondary']}"
+theme[temp_mid]="{p['primary']}"
+theme[temp_end]="{p['error']}"
+theme[cpu_start]="{p['secondary']}"
+theme[cpu_mid]="{p['primary']}"
+theme[cpu_end]="{p['tertiary']}"
+theme[free_start]="{p['secondary']}"
+theme[free_mid]="{p['primary']}"
+theme[free_end]="{p['tertiary']}"
+theme[cached_start]="{p['primary']}"
+theme[cached_mid]="{p['tertiary']}"
+theme[cached_end]="{p['error']}"
+theme[available_start]="{p['secondary']}"
+theme[available_mid]="{p['primary']}"
+theme[available_end]="{p['tertiary']}"
+theme[used_start]="{p['primary']}"
+theme[used_mid]="{p['tertiary']}"
+theme[used_end]="{p['error']}"
+theme[download_start]="{p['secondary']}"
+theme[download_mid]="{p['primary']}"
+theme[download_end]="{p['tertiary']}"
+theme[upload_start]="{p['tertiary']}"
+theme[upload_mid]="{p['primary']}"
+theme[upload_end]="{p['error']}"
+"""
+    atomic_write(theme_path, content)
+
+    btop_conf = CONFIG / "btop" / "btop.conf"
+    theme_line = f'color_theme = "{theme_path}"'
+    if btop_conf.is_file():
+        txt = btop_conf.read_text(encoding="utf-8")
+        if re.search(r"^\s*color_theme\s*=", txt, flags=re.M):
+            txt = re.sub(r"^\s*color_theme\s*=.*$", theme_line, txt, flags=re.M)
+        else:
+            txt = txt.rstrip() + f"\n{theme_line}\n"
+        atomic_write(btop_conf, txt)
+    else:
+        atomic_write(
+            btop_conf,
+            f"# Chrysalis Btop Configuration\n{theme_line}\ntheme_background = False\nrounded_corners = False\n",
+        )
+
+
+def update_wallpaper_symlink(wallpaper: Path) -> None:
+    CHRYSALIS_CACHE.mkdir(parents=True, exist_ok=True)
+    tmp_link = CHRYSALIS_CACHE / ".current_wallpaper.tmp"
+    try:
+        tmp_link.unlink(missing_ok=True)
+        tmp_link.symlink_to(wallpaper.resolve())
+        os.replace(tmp_link, WALL_SYMLINK)
+    except OSError:
+        shutil.copy2(wallpaper, WALL_SYMLINK)
+
+
+def reload_waybar() -> None:
+    running = subprocess.run(
+        ["pgrep", "-x", "waybar"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    ).returncode == 0
+    if running:
+        # reload_style_on_change handles colors.css automatically; RTMIN+9 refreshes custom/theme
+        subprocess.run(
+            ["pkill", "-RTMIN+9", "-x", "waybar"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+
+def load_saved_state() -> dict[str, Any]:
+    if PALETTE_JSON.is_file():
+        try:
+            return json.loads(PALETTE_JSON.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Chrysalis Dynamic Wallpaper Theme Switcher")
+    parser.add_argument("wallpaper", nargs="?", help="Path to wallpaper image to set & theme")
+    parser.add_argument("--auto", action="store_true", help="Sync from currently active wallpaper")
+    parser.add_argument("--random", action="store_true", help="Pick a random wallpaper and sync theme")
+    parser.add_argument(
+        "--mode",
+        choices=["dark", "light", "auto", "toggle"],
+        default=None,
+        help="Color mode (dark, light, auto by wallpaper luminance, or toggle)",
+    )
+    parser.add_argument(
+        "--scheme",
+        choices=["tonal-spot", "vibrant", "expressive", "fidelity", "content", "neutral"],
+        default=None,
+        help="Material You 3 scheme flavor",
+    )
+    parser.add_argument("--no-notify", action="store_true", help="Suppress desktop notification")
+    parser.add_argument("--status-json", action="store_true", help="Print Waybar JSON status and exit")
+    args = parser.parse_args()
+
+    state = load_saved_state()
+
+    if args.status_json:
+        wall_name = Path(state.get("wallpaper", "None")).stem
+        mode = state.get("mode", "dark")
+        primary = state.get("primary", "#adc6ff")
+        icon = "\U000f0594" if mode == "dark" else "\U000f05a8"
+        payload = {
+            "text": icon,
+            "tooltip": (
+                f"Chrysalis Theme ({mode.title()})\n"
+                f"Wallpaper: {wall_name}\n"
+                f"Accent: {primary}\n\n"
+                f"Left-click: Random wallpaper & sync\n"
+                f"Right-click: Wallpaper picker\n"
+                f"Middle-click: Toggle dark/light"
+            ),
+            "class": mode,
+        }
+        print(json.dumps(payload))
+        return 0
+
+    current_wall = detect_live_wallpaper()
+    wallpaper: Path | None = None
+    should_set_wall = False
+
+    if args.random:
+        wallpaper = pick_random_wallpaper(exclude=current_wall)
+        should_set_wall = True
+    elif args.wallpaper:
+        wallpaper = Path(args.wallpaper).expanduser().resolve()
+        should_set_wall = True
+    else:
+        wallpaper = current_wall
+
+    if not wallpaper or not wallpaper.is_file():
+        print("theme-sync: no valid wallpaper found.", file=sys.stderr)
+        return 1
+
+    if should_set_wall:
+        set_desktop_wallpaper(wallpaper)
+    else:
+        atomic_write(WALL_STATE, f"{wallpaper}\n")
+
+    update_wallpaper_symlink(wallpaper)
+
+    saved_mode = state.get("mode", "dark")
+    if args.mode == "toggle":
+        mode = "light" if saved_mode == "dark" else "dark"
+    elif args.mode == "auto":
+        mode = detect_wallpaper_mode(wallpaper)
+    elif args.mode in ("dark", "light"):
+        mode = args.mode
+    else:
+        mode = saved_mode if saved_mode in ("dark", "light") else detect_wallpaper_mode(wallpaper)
+
+    scheme = args.scheme or state.get("scheme", "tonal-spot")
+
+    palette = extract_palette_matugen(wallpaper, mode, scheme)
+    if palette is None:
+        palette = extract_palette_pillow(wallpaper, mode, scheme)
+
+    wall_name = wallpaper.name
+    write_rofi_colors(palette, wall_name)
+    write_themed_butterfly(palette)
+    write_waybar_colors(palette, wall_name)
+    write_hyprlock_colors(palette, wall_name)
+    write_hyprland_colors(palette, wall_name)
+    write_kitty_colors(palette, wall_name)
+    write_mako_config(palette, wall_name)
+    write_gtk_colors(palette, wall_name)
+    write_btop_theme(palette, wall_name)
+    write_openbox_and_x11_themes(palette, wall_name)
+    write_niri_colors(palette, wall_name)
+    write_river_colors(palette, wall_name)
+
+    state_out = {
+        "wallpaper": str(wallpaper),
+        "mode": mode,
+        "scheme": scheme,
+        "primary": palette["primary"],
+        "secondary": palette["secondary"],
+        "tertiary": palette["tertiary"],
+        "surface": palette["surface"],
+        "updated_at": int(time.time()),
+    }
+    atomic_write(PALETTE_JSON, json.dumps(state_out, indent=2) + "\n")
+
+    reload_waybar()
+
+    if not args.no_notify and shutil.which("notify-send"):
+        subprocess.run(
+            [
+                "notify-send",
+                "-a", "Chrysalis",
+                "-i", str(CONFIG / "rofi" / "butterfly.png"),
+                f"Theme Synced ({mode.title()})",
+                f"{wallpaper.stem} · {palette['primary']}",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

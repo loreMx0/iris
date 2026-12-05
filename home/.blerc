@@ -1,0 +1,15 @@
+# Chrysalis ble.sh configuration — Fish-style inline autosuggestions & clean prompt
+bleopt complete_auto_complete=1
+bleopt complete_auto_delay=80
+bleopt complete_auto_history=1
+bleopt complete_ambiguous=1
+bleopt complete_menu_complete=1
+
+# Keep prompt clean (no noisy [ble: exit N] or [ble: EOF] markers)
+bleopt exec_errexit_mark=
+bleopt exec_elapsed_mark=
+bleopt prompt_eol_mark=''
+bleopt prompt_ps1_transient=
+
+# Subtle ghost-text color for autosuggestions
+ble-face auto_complete='fg=242'

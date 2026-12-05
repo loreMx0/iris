@@ -1,0 +1,87 @@
+/* Chrysalis R2 — Razor-Sharp Session & Power Menu (0px corners, balanced spacing) */
+@import "colors.rasi"
+
+* {
+    background-color: transparent;
+    text-color:       @fg;
+    font:             "JetBrainsMono Nerd Font 11";
+    border-radius:    0px;
+}
+
+window {
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            720px;
+    border:           1px solid;
+    border-color:     @border-outer;
+    border-radius:    0px;
+    background-color: @bg-glass;
+    padding:          16px;
+}
+
+mainbox {
+    orientation:      vertical;
+    spacing:          12px;
+    children:         [ top-strip, listview ];
+}
+
+top-strip {
+    orientation:      horizontal;
+    expand:           false;
+    spacing:          12px;
+    padding:          10px 14px;
+    border:           0px 0px 0px 3px;
+    border-color:     @accent;
+    border-radius:    0px;
+    background-color: @bg-panel;
+    children:         [ mini-butterfly, power-title ];
+}
+
+mini-butterfly {
+    expand:           false;
+    width:            32px;
+    height:           32px;
+    background-image: url("~/.config/rofi/butterfly.png", height);
+}
+
+power-title {
+    expand:           true;
+    content:          "SESSION CONTROL";
+    font:             "JetBrainsMono Nerd Font Bold 11";
+    text-color:       @accent;
+    vertical-align:   0.5;
+}
+
+listview {
+    columns:          5;
+    lines:            1;
+    fixed-columns:    true;
+    fixed-height:     true;
+    spacing:          8px;
+    scrollbar:        false;
+}
+
+element {
+    orientation:      vertical;
+    padding:          20px 8px;
+    border:           1px solid;
+    border-color:     @border-subtle;
+    border-radius:    0px;
+    background-color: @bg-panel;
+    cursor:           pointer;
+    children:         [ element-text ];
+}
+
+element selected.normal {
+    background-color: @accent;
+    border-color:     @accent;
+    text-color:       @accent-fg;
+}
+
+element-text {
+    font:             "JetBrainsMono Nerd Font 11.5";
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+    text-color:       inherit;
+}

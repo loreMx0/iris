@@ -1,0 +1,24 @@
+/* Pond North — Deep Arctic Slate Glass */
+/* @pond-meta: name=North; vibe=Arctic Slate · Teal; mode=dark */
+* {
+    bg:               rgba ( 13, 26, 34, 78 % );
+    bg-bar:           rgba ( 8, 18, 24, 48 % );
+    bg-elevated:      rgba ( 180, 225, 240, 7 % );
+    bg-selected:      rgba ( 180, 225, 240, 15 % );
+    bg-active:        rgba ( 203, 226, 91, 14 % );
+    bg-urgent:        rgba ( 243, 139, 168, 16 % );
+
+    fg:               #e8f1f4;
+    fg-muted:         #8faab5;
+    fg-dim:           #5e7782;
+
+    accent:           #cbe25b;
+    accent-fg:        #0d1a22;
+    secondary:        #8cd3cb;
+    warn:             #ff9f67;
+    danger:           #f38ba8;
+
+    border-outer:     rgba ( 180, 225, 240, 18 % );
+    border-inner:     rgba ( 180, 225, 240, 10 % );
+    border-selected:  rgba ( 203, 226, 91, 80 % );
+}

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Lightweight X11 Clipboard -> cliphist Watcher for Openbox (shares history with Hyprland)
+command -v xclip >/dev/null 2>&1 || exit 0
+command -v cliphist >/dev/null 2>&1 || exit 0
+
+LAST_HASH=""
+while sleep 1; do
+    [ -n "${DISPLAY:-}" ] || exit 0
+    CUR="$(xclip -o -selection clipboard 2>/dev/null || true)"
+    [ -n "$CUR" ] || continue
+    HASH="$(printf '%s' "$CUR" | sha256sum | cut -d' ' -f1)"
+    if [ "$HASH" != "$LAST_HASH" ]; then
+        LAST_HASH="$HASH"
+        printf '%s' "$CUR" | cliphist store 2>/dev/null || true
+    fi
+done

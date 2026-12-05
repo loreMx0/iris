@@ -1,0 +1,24 @@
+/* Everforest — Deep Woodland Slate Glass + Moss Sage */
+/* @pond-meta: name=Everforest; vibe=Deep Woodland · Sage; mode=dark */
+* {
+    bg:               rgba ( 39, 46, 51, 82 % );
+    bg-bar:           rgba ( 30, 35, 38, 64 % );
+    bg-elevated:      rgba ( 211, 198, 170, 7 % );
+    bg-selected:      rgba ( 167, 192, 128, 16 % );
+    bg-active:        rgba ( 131, 192, 146, 16 % );
+    bg-urgent:        rgba ( 230, 126, 128, 18 % );
+
+    fg:               #d3c6aa;
+    fg-muted:         #9da9a0;
+    fg-dim:           #7a8478;
+
+    accent:           #a7c080;
+    accent-fg:        #272e33;
+    secondary:        #83c092;
+    warn:             #e69875;
+    danger:           #e67e80;
+
+    border-outer:     rgba ( 167, 192, 128, 26 % );
+    border-inner:     rgba ( 211, 198, 170, 11 % );
+    border-selected:  rgba ( 167, 192, 128, 86 % );
+}

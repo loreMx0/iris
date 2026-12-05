@@ -1,0 +1,29 @@
+/* Chrysalis Rofi Configuration */
+configuration {
+    modes: "drun,run,window,Install:~/.config/rofi/scripts/chrysalis-mode-install.sh,Uninstall:~/.config/rofi/scripts/chrysalis-mode-uninstall.sh,Update:~/.config/rofi/scripts/chrysalis-mode-update.sh";
+    font: "Adwaita Sans 11";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    fallback-icon-themes: "Papirus,Adwaita,hicolor";
+    wayland-layer: "overlay";
+    terminal: "kitty";
+    drun-display-format: "{name}";
+    drun-use-desktop-cache: true;
+    window-format: "{w}  {t}";
+    matching: "fuzzy";
+    tokenize: true;
+    case-sensitive: false;
+    cycle: true;
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+    click-to-exit: true;
+    display-drun: "󰀻  Apps";
+    display-run: "󰆍  Run";
+    display-window: "󱂬  Windows";
+    display-Install: "󰏗  Install";
+    display-Uninstall: "󰆴  Uninstall";
+    display-Update: "󰚰  Update";
+}
+
+@theme "chrysalis.rasi"

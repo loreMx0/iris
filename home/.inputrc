@@ -1,0 +1,22 @@
+# Chrysalis Readline Configuration (Smart Tab Completion & Prefix History Search)
+set completion-ignore-case on
+set completion-map-case on
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+set colored-stats on
+set colored-completion-prefix on
+set mark-symlinked-directories on
+set visible-stats on
+set page-completions off
+set completion-query-items 150
+set skip-completed-text on
+
+# Up / Down arrows search history matching current typed prefix
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\e[C": forward-char
+"\e[D": backward-char
+
+# Ctrl+Left / Ctrl+Right jump by word
+"\e[1;5C": forward-word
+"\e[1;5D": backward-word

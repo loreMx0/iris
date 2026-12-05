@@ -1,0 +1,156 @@
+/* Chrysalis — Minimal Sharp Split-Hero Launcher (0px corners, centered image left + app list right) */
+@import "colors.rasi"
+
+* {
+    background-color: transparent;
+    text-color:       @fg;
+    font:             "Adwaita Sans 11";
+    border-radius:    0px;
+}
+
+window {
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            840px;
+    height:           520px;
+    border:           1px solid;
+    border-color:     @border-outer;
+    border-radius:    0px;
+    background-color: @bg-glass;
+    padding:          0px;
+}
+
+mainbox {
+    orientation:      horizontal;
+    spacing:          0px;
+    padding:          12px;
+    children:         [ left-panel, right-panel ];
+}
+
+/* ── Left Hero Column: Single Centered Butterfly (exact 1068:1256 ratio -> 284x334 inner box) ── */
+left-panel {
+    orientation:      vertical;
+    expand:           false;
+    width:            310px;
+    padding:          80px 12px;
+    spacing:          0px;
+    border:           1px solid;
+    border-color:     @border-subtle;
+    border-radius:    0px;
+    background-color: @bg-surface;
+    children:         [ butterfly-frame ];
+}
+
+butterfly-frame {
+    expand:           true;
+    border:           0px;
+    border-radius:    0px;
+    background-color: transparent;
+    background-image: url("~/.config/rofi/butterfly.png", both);
+}
+
+/* ── Right Interactive Column: Clean Search + App List ── */
+right-panel {
+    orientation:      vertical;
+    expand:           true;
+    margin:           0px 0px 0px 12px;
+    spacing:          10px;
+    children:         [ inputbar, listview ];
+}
+
+inputbar {
+    orientation:      horizontal;
+    expand:           false;
+    padding:          10px 14px;
+    spacing:          10px;
+    border:           1px solid;
+    border-color:     @border-outer;
+    border-radius:    0px;
+    background-color: @bg-surface;
+    children:         [ search-glyph, entry ];
+}
+
+search-glyph {
+    expand:           false;
+    content:          "󰍉";
+    font:             "JetBrainsMono Nerd Font 13";
+    text-color:       @accent;
+    vertical-align:   0.5;
+}
+
+entry {
+    expand:           true;
+    placeholder:      "";
+    text-color:       @fg;
+    font:             "Adwaita Sans 11.5";
+    vertical-align:   0.5;
+    cursor:           text;
+}
+
+listview {
+    expand:           true;
+    columns:          1;
+    lines:            8;
+    fixed-height:     true;
+    fixed-columns:    true;
+    spacing:          5px;
+    scrollbar:        false;
+    cycle:            true;
+    dynamic:          true;
+}
+
+element {
+    orientation:      horizontal;
+    padding:          9px 14px;
+    spacing:          12px;
+    border:           0px 0px 0px 3px;
+    border-color:     transparent;
+    border-radius:    0px;
+    background-color: @bg-panel;
+    cursor:           pointer;
+    children:         [ element-icon, element-text ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @bg-panel;
+    text-color:       @fg;
+}
+
+element selected.normal {
+    background-color: @bg-selected;
+    border-color:     @border-selected;
+    text-color:       @fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @bg-active;
+    text-color:       @secondary;
+}
+
+element selected.active {
+    background-color: @bg-selected;
+    border-color:     @secondary;
+    text-color:       @fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @bg-urgent;
+    text-color:       @danger;
+}
+
+element-icon {
+    size:             26px;
+    vertical-align:   0.5;
+    cursor:           inherit;
+}
+
+element-text {
+    font:             "Adwaita Sans 11";
+    vertical-align:   0.5;
+    highlight:        bold;
+    cursor:           inherit;
+}

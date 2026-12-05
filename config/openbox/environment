@@ -1,0 +1,4 @@
+# Chrysalis Openbox Environment — 1.25x HiDPI Scaling (sourced by openbox-session)
+export QT_AUTO_SCREEN_SCALE_FACTOR=0
+export QT_SCALE_FACTOR=1.25
+export XCURSOR_SIZE=30

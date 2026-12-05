@@ -1,0 +1,64 @@
+/* Chrysalis GTK4 / Libadwaita Theme — Auto-generated from AnimeWaiting.png (dark) */
+@define-color accent_color #b8c4ff;
+@define-color accent_bg_color #b8c4ff;
+@define-color accent_fg_color #1f2d61;
+@define-color destructive_color #ffb4ab;
+@define-color destructive_bg_color #ffb4ab;
+@define-color destructive_fg_color #690005;
+@define-color window_bg_color #121318;
+@define-color window_fg_color #e3e1e9;
+@define-color view_bg_color #0d0e13;
+@define-color view_fg_color #e3e1e9;
+@define-color headerbar_bg_color #1f1f25;
+@define-color headerbar_fg_color #e3e1e9;
+@define-color headerbar_backdrop_color #1a1b21;
+@define-color headerbar_border_color #45464f;
+@define-color sidebar_bg_color #1a1b21;
+@define-color sidebar_fg_color #e3e1e9;
+@define-color sidebar_backdrop_color #0d0e13;
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.25);
+@define-color secondary_sidebar_bg_color #1a1b21;
+@define-color secondary_sidebar_fg_color #e3e1e9;
+@define-color card_bg_color #1f1f25;
+@define-color card_fg_color #e3e1e9;
+@define-color dialog_bg_color #1f1f25;
+@define-color dialog_fg_color #e3e1e9;
+@define-color popover_bg_color #292a2f;
+@define-color popover_fg_color #e3e1e9;
+@define-color thumbnail_bg_color #292a2f;
+@define-color thumbnail_fg_color #e3e1e9;
+
+:root {
+    --accent-bg-color: #b8c4ff;
+    --accent-fg-color: #1f2d61;
+    --accent-color: #b8c4ff;
+    --destructive-bg-color: #ffb4ab;
+    --destructive-fg-color: #690005;
+    --destructive-color: #ffb4ab;
+    --window-bg-color: #121318;
+    --window-fg-color: #e3e1e9;
+    --view-bg-color: #0d0e13;
+    --view-fg-color: #e3e1e9;
+    --headerbar-bg-color: #1f1f25;
+    --headerbar-fg-color: #e3e1e9;
+    --headerbar-backdrop-color: #1a1b21;
+    --sidebar-bg-color: #1a1b21;
+    --sidebar-fg-color: #e3e1e9;
+    --sidebar-backdrop-color: #0d0e13;
+    --secondary-sidebar-bg-color: #1a1b21;
+    --secondary-sidebar-fg-color: #e3e1e9;
+    --card-bg-color: #1f1f25;
+    --card-fg-color: #e3e1e9;
+    --dialog-bg-color: #1f1f25;
+    --dialog-fg-color: #e3e1e9;
+    --popover-bg-color: #292a2f;
+    --popover-fg-color: #e3e1e9;
+    --window-radius: 0px;
+    --card-radius: 0px;
+}
+
+window, decoration, .titlebar, headerbar, popover, menu, button, entry, .card,
+switch, slider, progressbar, trough, row, list, dialog, toast, .navigation-sidebar {
+    border-radius: 0px;
+    box-shadow: none;
+}

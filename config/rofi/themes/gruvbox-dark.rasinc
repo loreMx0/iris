@@ -1,0 +1,24 @@
+/* Gruvbox Dark — Retro Hard Charcoal Glass + Warm Amber Gold */
+/* @pond-meta: name=Gruvbox; vibe=Retro Charcoal · Gold; mode=dark */
+* {
+    bg:               rgba ( 29, 32, 33, 84 % );
+    bg-bar:           rgba ( 20, 22, 23, 66 % );
+    bg-elevated:      rgba ( 235, 219, 178, 7 % );
+    bg-selected:      rgba ( 250, 189, 47, 16 % );
+    bg-active:        rgba ( 184, 187, 38, 16 % );
+    bg-urgent:        rgba ( 251, 73, 52, 18 % );
+
+    fg:               #ebdbb2;
+    fg-muted:         #bdae93;
+    fg-dim:           #7c6f64;
+
+    accent:           #fabd2f;
+    accent-fg:        #1d2021;
+    secondary:        #8ec07c;
+    warn:             #fe8019;
+    danger:           #fb4934;
+
+    border-outer:     rgba ( 235, 219, 178, 18 % );
+    border-inner:     rgba ( 235, 219, 178, 10 % );
+    border-selected:  rgba ( 250, 189, 47, 86 % );
+}

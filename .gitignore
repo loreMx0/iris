@@ -1,0 +1,8 @@
+# Never commit secrets, sessions, or runtime caches
+*.session
+*.session-journal
+.cache/
+*.bak*
+*.log
+__pycache__/
+*.pyc

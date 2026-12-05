@@ -1,0 +1,24 @@
+/* Silksong — Pharloom Obsidian Glass + Crimson & Aged Gold */
+/* @pond-meta: name=Silksong; vibe=Pharloom Crimson · Bone; mode=dark */
+* {
+    bg:               rgba ( 18, 16, 14, 84 % );
+    bg-bar:           rgba ( 11, 10, 9, 68 % );
+    bg-elevated:      rgba ( 232, 221, 199, 6 % );
+    bg-selected:      rgba ( 160, 44, 58, 22 % );
+    bg-active:        rgba ( 188, 154, 92, 16 % );
+    bg-urgent:        rgba ( 194, 59, 74, 24 % );
+
+    fg:               #e8ddc7;
+    fg-muted:         #b5a790;
+    fg-dim:           #736658;
+
+    accent:           #c23b4a;
+    accent-fg:        #f5f0e0;
+    secondary:        #bc9a5c;
+    warn:             #d99a4e;
+    danger:           #e04f5f;
+
+    border-outer:     rgba ( 122, 31, 43, 68 % );
+    border-inner:     rgba ( 232, 221, 199, 11 % );
+    border-selected:  rgba ( 194, 59, 74, 92 % );
+}

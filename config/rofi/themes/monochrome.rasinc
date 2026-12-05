@@ -1,0 +1,24 @@
+/* Monochrome — Brutalist Noir Glass + Pure White Ink */
+/* @pond-meta: name=Monochrome; vibe=Brutalist Noir · Pure White; mode=dark */
+* {
+    bg:               rgba ( 10, 10, 12, 84 % );
+    bg-bar:           rgba ( 4, 4, 5, 68 % );
+    bg-elevated:      rgba ( 255, 255, 255, 5 % );
+    bg-selected:      rgba ( 255, 255, 255, 14 % );
+    bg-active:        rgba ( 255, 255, 255, 18 % );
+    bg-urgent:        rgba ( 240, 100, 110, 18 % );
+
+    fg:               #fafafa;
+    fg-muted:         #a0a4ab;
+    fg-dim:           #60646c;
+
+    accent:           #ffffff;
+    accent-fg:        #0a0a0c;
+    secondary:        #c8ccd4;
+    warn:             #e5b567;
+    danger:           #f0646e;
+
+    border-outer:     rgba ( 255, 255, 255, 24 % );
+    border-inner:     rgba ( 255, 255, 255, 10 % );
+    border-selected:  rgba ( 255, 255, 255, 90 % );
+}

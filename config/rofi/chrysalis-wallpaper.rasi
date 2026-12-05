@@ -1,0 +1,95 @@
+/* Chrysalis — Clean Visual Wallpaper Picker (0px corners, no butterfly, no placeholder) */
+@import "colors.rasi"
+
+* {
+    background-color: transparent;
+    text-color:       @fg;
+    font:             "Adwaita Sans 10.5";
+    border-radius:    0px;
+}
+
+window {
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            960px;
+    height:           580px;
+    border:           1px solid;
+    border-color:     @border-outer;
+    border-radius:    0px;
+    background-color: @bg-glass;
+    padding:          14px;
+}
+
+mainbox {
+    orientation:      vertical;
+    spacing:          12px;
+    children:         [ inputbar, listview ];
+}
+
+inputbar {
+    orientation:      horizontal;
+    expand:           false;
+    padding:          10px 14px;
+    spacing:          10px;
+    border:           1px solid;
+    border-color:     @border-subtle;
+    border-radius:    0px;
+    background-color: @bg-surface;
+    children:         [ search-glyph, entry ];
+}
+
+search-glyph {
+    expand:           false;
+    content:          "󰸉";
+    font:             "JetBrainsMono Nerd Font 13";
+    text-color:       @accent;
+    vertical-align:   0.5;
+}
+
+entry {
+    placeholder:      "";
+    vertical-align:   0.5;
+}
+
+listview {
+    columns:          3;
+    lines:            2;
+    flow:             horizontal;
+    fixed-columns:    true;
+    fixed-height:     true;
+    spacing:          10px;
+    scrollbar:        false;
+}
+
+element {
+    orientation:      vertical;
+    padding:          10px;
+    spacing:          8px;
+    border:           1px solid;
+    border-color:     @border-subtle;
+    border-radius:    0px;
+    background-color: @bg-panel;
+    cursor:           pointer;
+    children:         [ element-icon, element-text ];
+}
+
+element selected.normal {
+    background-color: @bg-selected;
+    border:           2px solid;
+    border-color:     @border-selected;
+}
+
+element-icon {
+    size:             168px;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+    border-radius:    0px;
+}
+
+element-text {
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+    font:             "JetBrainsMono Nerd Font 9.5";
+    text-color:       @fg;
+}

@@ -1,0 +1,24 @@
+/* Pond Midnight — Deep Obsidian Black Glass + Electric Lime */
+/* @pond-meta: name=Midnight; vibe=Obsidian · Electric Lime; mode=dark */
+* {
+    bg:               rgba ( 12, 13, 16, 80 % );
+    bg-bar:           rgba ( 6, 7, 9, 55 % );
+    bg-elevated:      rgba ( 255, 255, 255, 5 % );
+    bg-selected:      rgba ( 255, 255, 255, 12 % );
+    bg-active:        rgba ( 206, 240, 88, 14 % );
+    bg-urgent:        rgba ( 243, 139, 168, 16 % );
+
+    fg:               #f4f6f8;
+    fg-muted:         #8b949e;
+    fg-dim:           #5c636e;
+
+    accent:           #cef058;
+    accent-fg:        #0c0d10;
+    secondary:        #9ba7b5;
+    warn:             #ff9f67;
+    danger:           #f38ba8;
+
+    border-outer:     rgba ( 255, 255, 255, 14 % );
+    border-inner:     rgba ( 255, 255, 255, 8 % );
+    border-selected:  rgba ( 206, 240, 88, 82 % );
+}

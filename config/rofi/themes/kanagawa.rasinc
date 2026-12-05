@@ -1,0 +1,24 @@
+/* Kanagawa — Sumi Ink Glass + Wave Blue & Carp Gold */
+/* @pond-meta: name=Kanagawa; vibe=Sumi Ink · Wave Blue; mode=dark */
+* {
+    bg:               rgba ( 31, 31, 40, 82 % );
+    bg-bar:           rgba ( 22, 22, 29, 64 % );
+    bg-elevated:      rgba ( 220, 215, 186, 6 % );
+    bg-selected:      rgba ( 126, 156, 216, 18 % );
+    bg-active:        rgba ( 152, 187, 108, 16 % );
+    bg-urgent:        rgba ( 228, 104, 118, 18 % );
+
+    fg:               #dcd7ba;
+    fg-muted:         #a6a69c;
+    fg-dim:           #727169;
+
+    accent:           #7e9cd8;
+    accent-fg:        #16161d;
+    secondary:        #e6c384;
+    warn:             #ffa066;
+    danger:           #e46876;
+
+    border-outer:     rgba ( 220, 215, 186, 18 % );
+    border-inner:     rgba ( 220, 215, 186, 10 % );
+    border-selected:  rgba ( 126, 156, 216, 86 % );
+}

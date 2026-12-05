@@ -1,0 +1,100 @@
+@import "pond-base.rasinc"
+
+window {
+    width: 490px;
+}
+
+mainbox {
+    orientation: horizontal;
+    children:    [ leftbox, rightbox ];
+}
+
+leftbox {
+    orientation:      vertical;
+    expand:           false;
+    padding:          14px 12px;
+    border:           0px 1px 0px 0px;
+    border-color:     @border-inner;
+    background-color: @bg-bar;
+    children:         [ icon-butterfly ];
+}
+
+icon-butterfly {
+    expand:           true;
+    filename:         "/home/btw/.config/fastfetch/butterfly.png";
+    size:             280px;
+    squared:          false;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+}
+
+rightbox {
+    orientation: vertical;
+    expand:      true;
+    children:    [ inputbar, listview ];
+}
+
+inputbar {
+    orientation:      horizontal;
+    expand:           false;
+    padding:          12px 14px;
+    spacing:          10px;
+    border:           0px 0px 1px 0px;
+    border-color:     @border-inner;
+    background-color: @bg-elevated;
+    children:         [ textbox-search, entry ];
+}
+
+textbox-search {
+    expand:         false;
+    content:        "󰍉";
+    font:           "JetBrainsMono Nerd Font 12";
+    text-color:     @accent;
+    vertical-align: 0.5;
+}
+
+entry {
+    font:              "P052 12";
+    placeholder:       "Search...";
+    placeholder-color: @fg-muted;
+    vertical-align:    0.5;
+}
+
+listview {
+    padding:      6px;
+    columns:      1;
+    lines:        9;
+    fixed-height: false;
+    dynamic:      true;
+    spacing:      2px;
+    scrollbar:    false;
+}
+
+element {
+    orientation:      horizontal;
+    padding:          8px 12px;
+    border:           0px 0px 0px 2px;
+    border-color:     transparent;
+    background-color: transparent;
+    children:         [ element-text ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    border-color:     transparent;
+    text-color:       @fg;
+}
+
+element selected.normal {
+    background-color: @bg-selected;
+    border-color:     @accent;
+    text-color:       @fg;
+}
+
+element-text {
+    font:           "Adwaita Sans 11";
+    markup:         true;
+    tab-stops:      [ 28px ];
+    vertical-align: 0.5;
+}

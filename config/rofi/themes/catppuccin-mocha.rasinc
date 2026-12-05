@@ -1,0 +1,24 @@
+/* Catppuccin Mocha — Deep Mocha Glass + Mauve & Pink */
+/* @pond-meta: name=Catppuccin Mocha; vibe=Soothing Pastel · Mauve; mode=dark */
+* {
+    bg:               rgba ( 30, 30, 46, 82 % );
+    bg-bar:           rgba ( 24, 24, 37, 65 % );
+    bg-elevated:      rgba ( 49, 50, 68, 65 % );
+    bg-selected:      rgba ( 203, 166, 247, 18 % );
+    bg-active:        rgba ( 166, 227, 161, 16 % );
+    bg-urgent:        rgba ( 243, 139, 168, 18 % );
+
+    fg:               #cdd6f4;
+    fg-muted:         #a6adc8;
+    fg-dim:           #6c7086;
+
+    accent:           #cba6f7;
+    accent-fg:        #1e1e2e;
+    secondary:        #f5c2e7;
+    warn:             #fab387;
+    danger:           #f38ba8;
+
+    border-outer:     rgba ( 180, 190, 254, 24 % );
+    border-inner:     rgba ( 166, 173, 200, 12 % );
+    border-selected:  rgba ( 203, 166, 247, 88 % );
+}

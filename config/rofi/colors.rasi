@@ -1,0 +1,25 @@
+/* Chrysalis Rofi Colors — Auto-generated from AnimeWaiting.png (dark) */
+* {
+    bg-glass:         rgba ( 13, 14, 19, 86 % );
+    bg-panel:         rgba ( 26, 27, 33, 74 % );
+    bg-surface:       rgba ( 31, 31, 37, 88 % );
+    bg-elevated:      rgba ( 41, 42, 47, 94 % );
+    bg-selected:      rgba ( 184, 196, 255, 24 % );
+    bg-active:        rgba ( 194, 197, 221, 22 % );
+    bg-urgent:        rgba ( 255, 180, 171, 22 % );
+
+    fg:               #e3e1e9;
+    fg-muted:         #c6c5d0;
+    fg-dim:           #90909a;
+
+    accent:           #b8c4ff;
+    accent-fg:        #1f2d61;
+    accent-soft:      rgba ( 184, 196, 255, 18 % );
+    secondary:        #c2c5dd;
+    tertiary:         #e4bad9;
+    danger:           #ffb4ab;
+
+    border-outer:     rgba ( 184, 196, 255, 45 % );
+    border-subtle:    rgba ( 69, 70, 79, 68 % );
+    border-selected:  #b8c4ff;
+}

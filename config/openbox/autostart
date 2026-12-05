@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Chrysalis Openbox Autostart
+
+# Apply 1.25x X11 DPI scaling (120 DPI) before starting panel/daemons
+[ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
+command -v xrandr >/dev/null && xrandr --dpi 120
+
+# Restore wallpaper & sync dynamic Chrysalis theme across all surfaces
+WALL_STATE="${XDG_CACHE_HOME:-$HOME/.cache}/current_wallpaper"
+if [ -f "$WALL_STATE" ]; then
+    WALL="$(cat "$WALL_STATE")"
+    [ -f "$WALL" ] && feh --no-fehbg --bg-fill "$WALL" &
+fi
+[ -x "$HOME/.local/bin/theme-sync" ] && "$HOME/.local/bin/theme-sync" --auto --no-notify &
+
+# Lightweight compositor (0px corners, no shadows, fast fade + glass blur)
+pgrep -x picom >/dev/null || picom --config "$HOME/.config/picom/picom.conf" -b
+
+# X11 Notifications (Dunst)
+pgrep -x dunst >/dev/null || dunst &
+
+# Top-attached centered Polybar (mirrors Waybar layout)
+[ -x "$HOME/.config/polybar/launch.sh" ] && "$HOME/.config/polybar/launch.sh" &
+
+# X11 Clipboard -> cliphist watcher (shares history with Hyprland)
+pgrep -f 'chrysalis-xclip-watch' >/dev/null || "$HOME/.local/bin/chrysalis-xclip-watch" &
+
+# Automatic wallpaper theme watcher
+[ -x "$HOME/.local/bin/theme-watcher" ] && "$HOME/.local/bin/theme-watcher" &

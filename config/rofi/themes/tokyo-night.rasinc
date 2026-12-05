@@ -1,0 +1,24 @@
+/* Tokyo Night — Midnight Storm Glass + Electric Blue & Cyan */
+/* @pond-meta: name=Tokyo Night; vibe=Midnight Storm · Neon Blue; mode=dark */
+* {
+    bg:               rgba ( 26, 27, 38, 82 % );
+    bg-bar:           rgba ( 22, 22, 30, 65 % );
+    bg-elevated:      rgba ( 169, 177, 214, 7 % );
+    bg-selected:      rgba ( 122, 162, 247, 18 % );
+    bg-active:        rgba ( 125, 207, 255, 15 % );
+    bg-urgent:        rgba ( 247, 118, 142, 18 % );
+
+    fg:               #c0caf5;
+    fg-muted:         #9aa5ce;
+    fg-dim:           #565f89;
+
+    accent:           #7aa2f7;
+    accent-fg:        #16161e;
+    secondary:        #7dcfff;
+    warn:             #e0af68;
+    danger:           #f7768e;
+
+    border-outer:     rgba ( 122, 162, 247, 28 % );
+    border-inner:     rgba ( 192, 202, 245, 10 % );
+    border-selected:  rgba ( 122, 162, 247, 88 % );
+}

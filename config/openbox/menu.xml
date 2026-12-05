@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+  <menu id="root-menu" label="Chrysalis">
+    <item label="Terminal (Kitty)">
+      <action name="Execute"><command>kitty</command></action>
+    </item>
+    <item label="Launcher (Rofi)">
+      <action name="Execute"><command>bash -c "~/.config/rofi/scripts/chrysalis-launcher.sh drun"</command></action>
+    </item>
+    <item label="IAT 2027 Study OS">
+      <action name="Execute"><command>/home/btw/.local/bin/iat-study-os</command></action>
+    </item>
+    <item label="Files (Nautilus)">
+      <action name="Execute"><command>nautilus</command></action>
+    </item>
+    <item label="Browser (Helium)">
+      <action name="Execute"><command>helium-browser</command></action>
+    </item>
+    <separator/>
+    <item label="Wallpaper Picker">
+      <action name="Execute"><command>bash -c "~/.config/rofi/scripts/chrysalis-wallpaper.sh"</command></action>
+    </item>
+    <item label="Random Wallpaper + Sync Theme">
+      <action name="Execute"><command>bash -c "~/.local/bin/theme-sync --random"</command></action>
+    </item>
+    <item label="Toggle Dark / Light Mode">
+      <action name="Execute"><command>bash -c "~/.local/bin/theme-sync --mode toggle"</command></action>
+    </item>
+    <separator/>
+    <item label="Reconfigure Openbox">
+      <action name="Reconfigure"/>
+    </item>
+    <item label="Exit Openbox">
+      <action name="Exit"><prompt>yes</prompt></action>
+    </item>
+  </menu>
+</openbox_menu>

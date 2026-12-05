@@ -1,0 +1,85 @@
+@import "pond-base.rasinc"
+
+window {
+    location:     west;
+    anchor:       west;
+    x-offset:     0px;
+    y-offset:     0px;
+    width:        380px;
+    height:       100%;
+    border:       0px 1px 0px 0px;
+    border-color: @border-outer;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    orientation:      horizontal;
+    expand:           false;
+    padding:          16px 18px;
+    spacing:          12px;
+    border:           0px 0px 1px 0px;
+    border-color:     @border-inner;
+    background-color: @bg-bar;
+    children:         [ textbox-app-icon, entry ];
+}
+
+textbox-app-icon {
+    expand:         false;
+    content:        "󰀻";
+    font:           "JetBrainsMono Nerd Font 14";
+    text-color:     @accent;
+    vertical-align: 0.5;
+}
+
+entry {
+    font:              "P052 13";
+    placeholder:       "Applications...";
+    placeholder-color: @fg-muted;
+    vertical-align:    0.5;
+}
+
+listview {
+    padding:      8px;
+    columns:      1;
+    lines:        14;
+    fixed-height: false;
+    spacing:      3px;
+    scrollbar:    true;
+}
+
+element {
+    orientation:      horizontal;
+    padding:          10px 14px;
+    spacing:          12px;
+    border:           0px 0px 0px 2px;
+    border-color:     transparent;
+    background-color: transparent;
+    children:         [ element-icon, element-text ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    border-color:     transparent;
+    text-color:       @fg;
+}
+
+element selected.normal {
+    background-color: @bg-selected;
+    border-color:     @accent;
+    text-color:       @fg;
+}
+
+element-icon {
+    size:             26px;
+    vertical-align:   0.5;
+}
+
+element-text {
+    font:             "Adwaita Sans 11";
+    vertical-align:   0.5;
+    highlight:        bold;
+}

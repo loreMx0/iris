@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=Chrysalis SDDM
+Description=Sharp 0px animated-video SDDM theme with Hollow Knight lantern palette
+Author=Chrysalis
+Copyright=MIT
+License=MIT
+Type=sddm-theme
+Version=1.0
+Website=
+Screenshot=assets/fallback.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=
+QtVersion=6

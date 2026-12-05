@@ -1,0 +1,121 @@
+@import "pond-base.rasinc"
+
+window {
+    width: 780px;
+}
+
+mainbox {
+    children: [ inputbar, splitbox ];
+}
+
+inputbar {
+    orientation:  horizontal;
+    expand:       false;
+    padding:      12px 16px;
+    spacing:      10px;
+    border:       0px 0px 1px 0px;
+    border-color: @border-inner;
+    children:     [ entry, textbox-filter-icon ];
+}
+
+entry {
+    font:              "P052 13";
+    placeholder:       "Search...";
+    placeholder-color: @fg-muted;
+    vertical-align:    0.5;
+}
+
+textbox-filter-icon {
+    expand:         false;
+    content:        "󰅌";
+    font:           "JetBrainsMono Nerd Font 13";
+    text-color:     @fg-muted;
+    vertical-align: 0.5;
+}
+
+splitbox {
+    orientation: horizontal;
+    spacing:     0px;
+    children:    [ listview, previewbox ];
+}
+
+listview {
+    width:        400px;
+    expand:       false;
+    padding:      6px;
+    columns:      1;
+    lines:        10;
+    fixed-height: true;
+    spacing:      2px;
+    scrollbar:    true;
+}
+
+element {
+    orientation:      horizontal;
+    padding:          8px 10px;
+    spacing:          8px;
+    border:           1px;
+    border-color:     transparent;
+    background-color: transparent;
+    children:         [ element-text ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    border-color:     transparent;
+    text-color:       @fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @bg-urgent;
+    border-color:     transparent;
+    text-color:       @danger;
+}
+
+element selected.normal {
+    background-color: @bg-selected;
+    border-color:     @border-inner;
+    text-color:       @fg;
+}
+
+element selected.urgent {
+    background-color: @bg-urgent;
+    border-color:     @danger;
+    text-color:       @fg;
+}
+
+element-text {
+    font:           "Adwaita Sans 10";
+    markup:         true;
+    tab-stops:      [ 26px ];
+    vertical-align: 0.5;
+}
+
+previewbox {
+    orientation:      vertical;
+    expand:           true;
+    padding:          12px;
+    spacing:          10px;
+    border:           0px 0px 0px 1px;
+    border-color:     @border-inner;
+    background-color: @bg-elevated;
+    children:         [ icon-current-entry, textbox-current-entry ];
+}
+
+icon-current-entry {
+    expand:           true;
+    squared:          false;
+    size:             220px;
+    horizontal-align: 0.5;
+    vertical-align:   0.5;
+}
+
+textbox-current-entry {
+    expand:           false;
+    font:             "Adwaita Sans 10";
+    text-color:       @fg-muted;
+    horizontal-align: 0.0;
+    vertical-align:   0.0;
+}

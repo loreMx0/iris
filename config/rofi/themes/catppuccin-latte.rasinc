@@ -1,0 +1,24 @@
+/* Catppuccin Latte — Frosted Daylight Glass + Lavender & Mauve */
+/* @pond-meta: name=Catppuccin Latte; vibe=Frosted Paper · Lavender; mode=light */
+* {
+    bg:               rgba ( 239, 241, 245, 86 % );
+    bg-bar:           rgba ( 220, 224, 232, 72 % );
+    bg-elevated:      rgba ( 76, 79, 105, 6 % );
+    bg-selected:      rgba ( 136, 57, 239, 13 % );
+    bg-active:        rgba ( 64, 160, 43, 14 % );
+    bg-urgent:        rgba ( 210, 15, 57, 14 % );
+
+    fg:               #4c4f69;
+    fg-muted:         #6c6f85;
+    fg-dim:           #8c8fa1;
+
+    accent:           #8839ef;
+    accent-fg:        #eff1f5;
+    secondary:        #1e66f5;
+    warn:             #fe640b;
+    danger:           #d20f39;
+
+    border-outer:     rgba ( 76, 79, 105, 22 % );
+    border-inner:     rgba ( 76, 79, 105, 12 % );
+    border-selected:  rgba ( 136, 57, 239, 85 % );
+}

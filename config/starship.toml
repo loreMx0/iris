@@ -1,0 +1,82 @@
+# Chrysalis Starship Prompt — Minimal Sharp ANSI Theme (auto-syncs with Kitty wallpaper colors)
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+command_timeout = 800
+
+format = """
+$directory\
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$rust\
+$golang\
+$lua\
+$cmd_duration\
+$line_break\
+$character"""
+
+[character]
+success_symbol = "[❯](bold blue)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold green)"
+
+[directory]
+style = "bold cyan"
+format = "[$path]($style)[$read_only]($read_only_style) "
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+read_only_style = "red"
+
+[git_branch]
+symbol = "󰘬 "
+style = "bold purple"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "yellow"
+format = "([$all_status$ahead_behind]($style) )"
+conflicted = "!"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+untracked = "?${count}"
+stashed = "$${count}"
+modified = "~${count}"
+staged = "+${count}"
+deleted = "✘${count}"
+
+[cmd_duration]
+min_time = 2000
+style = "bright-black"
+format = "[󰔟 $duration]($style) "
+
+[python]
+symbol = " "
+style = "green"
+format = "[$symbol($version )(\\($virtualenv\\) )]($style)"
+
+[nodejs]
+symbol = " "
+style = "green"
+format = "[$symbol($version )]($style)"
+
+[rust]
+symbol = " "
+style = "red"
+format = "[$symbol($version )]($style)"
+
+[golang]
+symbol = " "
+style = "cyan"
+format = "[$symbol($version )]($style)"
+
+[lua]
+symbol = " "
+style = "blue"
+format = "[$symbol($version )]($style)"
+
+[package]
+disabled = true

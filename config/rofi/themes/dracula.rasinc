@@ -1,0 +1,24 @@
+/* Dracula — Vampire Slate Glass + Electric Orchid & Pink */
+/* @pond-meta: name=Dracula; vibe=Vampire Slate · Orchid; mode=dark */
+* {
+    bg:               rgba ( 40, 42, 54, 82 % );
+    bg-bar:           rgba ( 30, 31, 41, 64 % );
+    bg-elevated:      rgba ( 248, 248, 242, 6 % );
+    bg-selected:      rgba ( 189, 147, 249, 18 % );
+    bg-active:        rgba ( 80, 250, 123, 14 % );
+    bg-urgent:        rgba ( 255, 85, 85, 18 % );
+
+    fg:               #f8f8f2;
+    fg-muted:         #b6bed9;
+    fg-dim:           #6272a4;
+
+    accent:           #bd93f9;
+    accent-fg:        #282a36;
+    secondary:        #ff79c6;
+    warn:             #ffb86c;
+    danger:           #ff5555;
+
+    border-outer:     rgba ( 189, 147, 249, 28 % );
+    border-inner:     rgba ( 248, 248, 242, 10 % );
+    border-selected:  rgba ( 189, 147, 249, 88 % );
+}

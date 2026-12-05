@@ -1,0 +1,24 @@
+/* Pond Dark (Default) — Charcoal Obsidian Glass + Pond Lime (#cbe25b) */
+/* @pond-meta: name=Dark; vibe=Charcoal · Pond Lime; mode=dark */
+* {
+    bg:               rgba ( 22, 24, 29, 76 % );
+    bg-bar:           rgba ( 14, 15, 19, 45 % );
+    bg-elevated:      rgba ( 255, 255, 255, 6 % );
+    bg-selected:      rgba ( 255, 255, 255, 13 % );
+    bg-active:        rgba ( 203, 226, 91, 14 % );
+    bg-urgent:        rgba ( 243, 139, 168, 16 % );
+
+    fg:               #eef1f4;
+    fg-muted:         #9ba7b5;
+    fg-dim:           #6c7582;
+
+    accent:           #cbe25b;
+    accent-fg:        #141812;
+    secondary:        #cba6f7;
+    warn:             #ff9f67;
+    danger:           #f38ba8;
+
+    border-outer:     rgba ( 255, 255, 255, 16 % );
+    border-inner:     rgba ( 255, 255, 255, 10 % );
+    border-selected:  rgba ( 203, 226, 91, 80 % );
+}

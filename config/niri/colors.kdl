@@ -1,0 +1,12 @@
+// Chrysalis Niri Dynamic Colors — Auto-generated from AnimeWaiting.png (dark)
+layout {
+    background-color "#0d0e13"
+    tab-indicator {
+        active-color "#b8c4ff"
+        inactive-color "#45464f"
+        urgent-color "#ffb4ab"
+    }
+    insert-hint {
+        color "#b8c4ff44"
+    }
+}

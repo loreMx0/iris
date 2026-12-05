@@ -11,12 +11,6 @@ Every surface (Hyprland, Niri, Openbox, Waybar, Polybar, Rofi + dynamically tint
 ### Clean Desktop & Minimal Centered Waybar
 ![Clean Desktop](screenshots/01-desktop-clean.png)
 
-### Terminal Apps (Fastfetch · btop · LazyVim) — Zero Gaps, Zero Borders
-![Terminal Apps](screenshots/02-terminal-apps.png)
-
-### Rofi App Launcher (Dynamically Theme-Tinted Butterfly)
-![Rofi Launcher](screenshots/03-rofi-launcher.png)
-
 ### Wallpaper & Dynamic Theme Selector
 ![Wallpaper Picker](screenshots/04-wallpaper-theme-picker.png)
 

@@ -36,7 +36,7 @@ Every surface (Hyprland, Niri, Openbox, Waybar, Polybar, Rofi + dynamically tint
 ## Installation
 
 ```bash
-git clone https://github.com/<your-username>/iris.git
+git clone https://github.com/loreMx0/iris.git
 cd iris
 chmod +x install.sh
 ./install.sh

@@ -16,7 +16,7 @@ hl.config({
         },
     },
     animations = {
-        enabled = true,
+        enabled = false,
     },
 })
 
@@ -34,9 +34,16 @@ hl.animation({ leaf = "windowsMove", enabled = true, speed = 2.4, bezier = "snap
 hl.animation({ leaf = "fade", enabled = true, speed = 2.2, bezier = "fastOut" })
 hl.animation({ leaf = "fadeIn", enabled = true, speed = 2.0, bezier = "fastOut" })
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.6, bezier = "fastOut" })
-hl.animation({ leaf = "layers", enabled = true, speed = 2.0, bezier = "fastOut", style = "fade" })
-hl.animation({ leaf = "layersIn", enabled = true, speed = 2.0, bezier = "fastOut", style = "fade" })
-hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "fastOut", style = "fade" })
+hl.animation({ leaf = "layers", enabled = false })
+hl.animation({ leaf = "layersIn", enabled = false })
+hl.animation({ leaf = "layersOut", enabled = false })
+hl.animation({ leaf = "fadeLayersIn", enabled = false })
+hl.animation({ leaf = "fadeLayersOut", enabled = false })
+hl.layer_rule({
+    name = "waybar-no-anim",
+    match = { namespace = "^waybar$" },
+    no_anim = true,
+})
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2.8, bezier = "snappy", style = "slide" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2.6, bezier = "snappy", style = "fade" })
 
@@ -74,6 +81,41 @@ hl.bind("SUPER + S", hl.dsp.exec_raw("~/.local/bin/chrysalis-screenshot region")
 hl.unbind("SUPER + SHIFT + S")
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_raw("~/.local/bin/chrysalis-screenshot full"))
 
+-- Super + Shift + N -> Iris Control Center (Unified System Settings)
+hl.unbind("SUPER + SHIFT + N")
+hl.bind("SUPER + SHIFT + N", hl.dsp.exec_raw("~/.local/bin/iris-settings"))
+
+-- Super + Shift + D -> Sclera CLI Music Player
+hl.unbind("SUPER + SHIFT + D")
+hl.bind("SUPER + SHIFT + D", hl.dsp.exec_raw("kitty --title 'Sclera Music' -e ~/.local/bin/sclera"))
+
+-- Super + / -> Unified Iris Hub (Quick Launch & Live Keybind Cheat-Sheet)
+hl.unbind("SUPER + slash")
+hl.bind("SUPER + slash", hl.dsp.exec_raw("kitty --title 'Iris Hub' -e ~/.local/bin/iris-hub"))
+
+-- Super + Shift + I -> Retina Notification Center & DND
+hl.unbind("SUPER + SHIFT + I")
+hl.bind("SUPER + SHIFT + I", hl.dsp.exec_raw("kitty --title 'Retina' -e ~/.local/bin/retina"))
+
+-- Super + Shift + Right / Left -> Move active window between Laptop (eDP-1) and Phone (PHONE-1)
+hl.unbind("SUPER + SHIFT + right")
+hl.bind("SUPER + SHIFT + right", hl.dsp.window.move({ workspace = 10 }))
+hl.unbind("SUPER + SHIFT + left")
+hl.bind("SUPER + SHIFT + left", hl.dsp.window.move({ workspace = 1 }))
+
+-- Pin Workspaces 1-9 to laptop (eDP-1) and Workspace 10 (Super+0) to Phone (PHONE-1)
+for i = 1, 9 do
+	hl.workspace_rule({ workspace = tostring(i), monitor = "eDP-1", default = (i == 1) })
+end
+hl.workspace_rule({ workspace = "10", monitor = "PHONE-1", default = true })
+
+-- Force Dark Souls PTDE into true edge-to-edge fullscreen on Hyprland
+hl.window_rule({
+	name = "darksouls-fullscreen",
+	match = { class = "^(darksouls\\.exe|DARKSOULS\\.exe)$" },
+	fullscreen = true,
+})
+
 -- Super + V -> Chrysalis Clipboard History Picker
 hl.unbind("SUPER + V")
 hl.bind("SUPER + V", hl.dsp.exec_raw("~/.config/rofi/scripts/chrysalis-clipboard.sh"))
@@ -91,4 +133,5 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("pgrep -f 'wl-paste --type text' >/dev/null || wl-paste --type text --watch cliphist store")
     hl.exec_cmd("pgrep -f 'wl-paste --type image' >/dev/null || wl-paste --type image --watch cliphist store")
     hl.exec_cmd("~/.local/bin/theme-watcher")
+    hl.exec_cmd("~/.local/bin/retina-logger")
 end)

@@ -8,7 +8,7 @@ configuration {
     wayland-layer: "overlay";
     terminal: "kitty";
     drun-display-format: "{name}";
-    drun-use-desktop-cache: true;
+    drun-use-desktop-cache: false;
     window-format: "{w}  {t}";
     matching: "fuzzy";
     tokenize: true;

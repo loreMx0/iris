@@ -386,9 +386,18 @@ section_wallpaper() {
         "${extra_args[@]}" -theme "$ROFI_DIR/pond-wallpaper.rasi") || return 1
 
     local chosen="${paths[$idx]}"
+    rm -f "$CACHE_DIR/iris-live-wallpaper-state" "$CACHE_DIR/iris-current-live-wallpaper"
     printf '%s\n' "$chosen" > "$WALLPAPER_STATE"
 
-    if pgrep -x awww-daemon >/dev/null 2>&1 && command -v awww >/dev/null 2>&1; then
+    if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v awww >/dev/null 2>&1 && command -v awww-daemon >/dev/null 2>&1; then
+        if ! awww query >/dev/null 2>&1; then
+            pgrep -u "$UID" -x awww-daemon >/dev/null 2>&1 || setsid -f awww-daemon >/dev/null 2>&1
+            local wait_i
+            for wait_i in $(seq 1 30); do
+                awww query >/dev/null 2>&1 && break
+                sleep 0.1
+            done
+        fi
         awww img "$chosen" --transition-type fade --transition-duration 0.6 >/dev/null 2>&1 || true
     elif command -v swaybg >/dev/null 2>&1; then
         pkill -x swaybg >/dev/null 2>&1 || true

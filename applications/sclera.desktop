@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Sclera Music
+Comment=Ad-free YouTube Music CLI player with Tarang animations, Kitty cover art & dynamic wallpaper colors
+Exec=kitty --title "Sclera" -e /home/btw/.local/bin/sclera
+Icon=multimedia-audio-player
+Terminal=false
+Type=Application
+Categories=AudioVideo;Audio;Music;Player;ConsoleOnly;
+Keywords=music;youtube;ytmusic;sclera;audio;player;cli;

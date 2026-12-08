@@ -109,6 +109,12 @@
     <keybind key="W-S-b">
       <action name="Execute"><command>helium-browser</command></action>
     </keybind>
+    <keybind key="W-S-n">
+      <action name="Execute"><command>/home/btw/.local/bin/iris-settings</command></action>
+    </keybind>
+    <keybind key="W-S-d">
+      <action name="Execute"><command>kitty --title "Sclera Music" -e /home/btw/.local/bin/sclera</command></action>
+    </keybind>
     <keybind key="W-v">
       <action name="Execute"><command>bash -c "~/.config/rofi/scripts/chrysalis-clipboard.sh"</command></action>
     </keybind>

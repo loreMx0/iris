@@ -1,22 +1,22 @@
-/* Chrysalis Waybar Colors — Auto-generated from AnimeWaiting.png (dark) */
-@define-color surface_glass rgba(13, 14, 19, 0.80);
-@define-color surface_pill rgba(31, 31, 37, 0.64);
-@define-color surface_hover rgba(41, 42, 47, 0.88);
-@define-color surface_solid #1f1f25;
+/* Chrysalis Waybar Colors — Auto-generated from mountains_lake_clouds_dark_sun.webp (dark) */
+@define-color surface_glass rgba(4, 16, 18, 0.80);
+@define-color surface_pill rgba(21, 34, 35, 0.64);
+@define-color surface_hover rgba(32, 44, 46, 0.88);
+@define-color surface_solid #152223;
 
-@define-color fg #e3e1e9;
-@define-color fg_muted #c6c5d0;
-@define-color fg_dim #90909a;
+@define-color fg #d7e5e7;
+@define-color fg_muted #bbc9cb;
+@define-color fg_dim #869395;
 
-@define-color primary #b8c4ff;
-@define-color on_primary #1f2d61;
-@define-color primary_soft rgba(184, 196, 255, 0.18);
-@define-color secondary #c2c5dd;
-@define-color tertiary #e4bad9;
+@define-color primary #00dbed;
+@define-color on_primary #00363b;
+@define-color primary_soft rgba(0, 219, 237, 0.18);
+@define-color secondary #a5cdde;
+@define-color tertiary #9dccf1;
 @define-color warn #e8b96b;
 @define-color danger #ffb4ab;
 @define-color on_danger #690005;
 @define-color danger_soft rgba(255, 180, 171, 0.22);
 
-@define-color outline_accent rgba(184, 196, 255, 0.48);
-@define-color outline_subtle rgba(69, 70, 79, 0.60);
+@define-color outline_accent rgba(0, 219, 237, 0.48);
+@define-color outline_subtle rgba(60, 73, 75, 0.60);

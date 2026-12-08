@@ -1,4 +1,4 @@
-# Chrysalis Dunst Config — Auto-generated from AnimeWaiting.png (dark)
+# Chrysalis Dunst Config — Auto-generated from mountains_lake_clouds_dark_sun.webp (dark)
 [global]
     font = Adwaita Sans 10.5
     width = 340
@@ -6,7 +6,7 @@
     origin = top-right
     offset = 14x40
     frame_width = 1
-    frame_color = "#b8c4ff"
+    frame_color = "#00dbed"
     separator_color = frame
     corner_radius = 0
     padding = 14
@@ -16,17 +16,17 @@
     timeout = 5
 
 [urgency_low]
-    background = "#0d0e13"
-    foreground = "#c6c5d0"
-    frame_color = "#45464f"
+    background = "#041012"
+    foreground = "#bbc9cb"
+    frame_color = "#3c494b"
 
 [urgency_normal]
-    background = "#0d0e13"
-    foreground = "#e3e1e9"
-    frame_color = "#b8c4ff"
+    background = "#041012"
+    foreground = "#d7e5e7"
+    frame_color = "#00dbed"
 
 [urgency_critical]
-    background = "#0d0e13"
+    background = "#041012"
     foreground = "#ffb4ab"
     frame_color = "#ffb4ab"
     timeout = 0

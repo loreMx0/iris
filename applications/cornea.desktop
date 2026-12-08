@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Cornea Dashboard
+Comment=Companion telemetry, Pomodoro & Retina feed (or run 'cornea --phone' on Vivo Y91)
+Exec=kitty --title "Cornea" -e /home/btw/.local/bin/cornea
+Icon=utilities-system-monitor
+Terminal=false
+Type=Application
+Categories=System;Utility;

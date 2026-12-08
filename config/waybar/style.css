@@ -1,4 +1,4 @@
-/* Chrysalis Waybar — Reference Minimal Centered Top Bar (0px corners, no shadows, dynamic colors) */
+/* Iris Waybar — Style: strip (Dynamic Material You 3 colors) */
 @import "colors.css";
 
 * {
@@ -13,7 +13,7 @@
 }
 
 window#waybar {
-    background: transparent;
+    background-color: @surface_glass;
     color: @fg;
 }
 
@@ -26,135 +26,75 @@ tooltip {
 
 tooltip label {
     color: @fg;
-    font-family: "Adwaita Sans", "JetBrainsMono Nerd Font", sans-serif;
     font-size: 12px;
     padding: 5px 8px;
 }
 
-/* ── Compact Centered Top-Attached Bar ── */
 #center-bar {
-    background-color: @surface_glass;
+    background-color: transparent;
+    border: none;
     padding: 0 8px 0 0;
-    margin: 0;
 }
 
-/* ── Workspaces / River Tags: Solid Full-Height Accent Square on Active ── */
-#workspaces,
-#tags {
+#workspaces {
+    background-color: transparent;
+    border: none;
     padding: 0;
-    margin: 0 10px 0 0;
+    margin: 0 8px 0 0;
 }
 
-#workspaces button,
-#tags button {
+#workspaces button {
     min-width: 26px;
-    padding: 0 4px;
-    margin: 0;
+    padding: 0 5px;
     color: @fg_dim;
     background-color: transparent;
-    font-size: 11.5px;
-    font-weight: 500;
     transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-#workspaces button:not(.empty),
-#tags button.occupied {
-    color: @fg_muted;
-}
+#workspaces button:not(.empty) { color: @fg_muted; }
+#workspaces button:hover { background-color: @surface_hover; color: @fg; }
+#workspaces button.active { background-color: @primary; color: @on_primary; font-weight: 700; }
+#workspaces button.urgent { background-color: @danger; color: @on_danger; }
 
-#workspaces button:hover,
-#tags button:hover {
-    background-color: @surface_hover;
-    color: @fg;
-}
-
-#workspaces button.active,
-#tags button.focused {
-    background-color: @primary;
-    color: @on_primary;
-    font-weight: 700;
-}
-
-#workspaces button.urgent,
-#tags button.urgent {
-    background-color: @danger;
-    color: @on_danger;
-}
-
-#workspaces button.special {
-    color: @tertiary;
-}
-
-/* ── Clock ── */
 #clock {
+    background-color: transparent;
+    border: none;
     color: @fg;
-    font-size: 11.5px;
-    font-weight: 500;
-    padding: 0 12px 0 4px;
-    transition: color 0.14s ease;
+    padding: 0 8px;
 }
 
-#clock:hover {
-    color: @primary;
-}
-
-/* ── IAT 2027 Countdown ── */
 #custom-iat {
+    background-color: transparent;
+    border: none;
     color: @primary;
-    font-size: 11.5px;
     font-weight: 600;
-    padding: 0 12px 0 4px;
+    padding: 0 8px;
 }
 
-/* ── Minimal Right Icon Cluster ── */
 #pulseaudio,
-#battery,
+#custom-battery-mode,
 #custom-theme,
-#network {
+#network,
+#tray {
+    background-color: transparent;
+    border: none;
     font-size: 13px;
     color: @secondary;
-    padding: 0 7px;
+    padding: 0 8px;
     transition: color 0.14s ease, background-color 0.14s ease;
 }
 
 #pulseaudio:hover,
-#battery:hover,
+#custom-battery-mode:hover,
 #custom-theme:hover,
 #network:hover {
     color: @fg;
     background-color: @surface_hover;
 }
 
-#pulseaudio.muted,
-#network.disconnected {
-    color: @danger;
-}
-
-#battery.charging,
-#battery.plugged {
-    color: @primary;
-}
-
-#battery.warning:not(.charging) {
-    color: @warn;
-}
-
-#battery.critical:not(.charging) {
-    color: @danger;
-}
-
-#custom-theme {
-    color: @primary;
-}
-
-#tray {
-    padding: 0 4px 0 6px;
-}
-
-#tray > .passive {
-    -gtk-icon-effect: dim;
-}
-
-#tray > .needs-attention {
-    -gtk-icon-effect: highlight;
-}
+#custom-battery-mode.performance { color: @primary; }
+#custom-battery-mode.power-saver { color: @tertiary; }
+#custom-battery-mode.warning { color: @warn; }
+#custom-battery-mode.critical { color: @danger; }
+#pulseaudio.muted, #network.disconnected { color: @danger; }
+#custom-theme { color: @primary; }

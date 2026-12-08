@@ -1,8 +1,11 @@
-# Never commit secrets, sessions, or runtime caches
-*.session
-*.session-journal
-.cache/
-*.bak*
-*.log
+*.o
+*.bak
+*.tmp
 __pycache__/
-*.pyc
+.DS_Store
+apps/iris-settings/iris-settings
+apps/sclera/sclera
+apps/sclera/sclera-fx
+apps/cornea/cornea
+apps/retina/retina
+apps/iris-hub/iris-hub

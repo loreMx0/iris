@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Iris Control Center
+Comment=Unified C11 + GTK4 system settings and dynamic theming hub
+Exec=/home/btw/.local/bin/iris-settings
+Icon=preferences-system
+Terminal=false
+Type=Application
+Categories=Settings;System;DesktopSettings;
+Keywords=settings;theme;wallpaper;hyprland;waybar;audio;network;power;iris;noctalia;
+StartupWMClass=dev.iris.settings

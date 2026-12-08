@@ -107,6 +107,8 @@ binds {
     Mod+Ctrl+Space { spawn "sh" "-c" "~/.config/rofi/scripts/chrysalis-wallpaper.sh"; }
     Mod+Shift+W { spawn "sh" "-c" "~/.local/bin/theme-sync --random"; }
     Mod+I { spawn "sh" "-c" "~/.config/rofi/scripts/chrysalis-launcher.sh Install"; }
+    Mod+Shift+N { spawn "/home/btw/.local/bin/iris-settings"; }
+    Mod+Shift+D { spawn "kitty" "--title" "Sclera Music" "-e" "/home/btw/.local/bin/sclera"; }
     Mod+V { spawn "sh" "-c" "~/.config/rofi/scripts/chrysalis-clipboard.sh"; }
     Mod+Shift+F { spawn "nautilus"; }
     Mod+Shift+B { spawn "helium-browser"; }

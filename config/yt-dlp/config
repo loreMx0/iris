@@ -1,0 +1,14 @@
+# Chrysalis yt-dlp Configuration
+# Saves to ~/Videos with clean filenames, best quality, and embedded metadata
+
+-o "~/Videos/%(title).120B [%(id)s].%(ext)s"
+-f bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best
+--merge-output-format mp4
+--embed-metadata
+--embed-thumbnail
+--embed-chapters
+--restrict-filenames
+--continue
+--no-overwrites
+--progress
+--console-title

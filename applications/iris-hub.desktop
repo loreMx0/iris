@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Iris Hub
+Comment=Unified Quick Launch & Live Keybind Cheat-Sheet (Super + /)
+Exec=kitty --title "Iris Hub" -e /home/btw/.local/bin/iris-hub
+Icon=preferences-system
+Terminal=false
+Type=Application
+Categories=System;Utility;

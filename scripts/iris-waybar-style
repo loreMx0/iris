@@ -1,0 +1,285 @@
+#!/usr/bin/env bash
+# Iris Waybar Style Switcher: centered | strip | island | pills
+set -euo pipefail
+
+STYLE="${1:-centered}"
+CFG="$HOME/.config/waybar/config.jsonc"
+CSS="$HOME/.config/waybar/style.css"
+STATE_FILE="$HOME/.cache/iris-waybar-style"
+
+case "$STYLE" in
+    centered|strip|island|pills) ;;
+    *)
+        echo "Usage: $0 {centered|strip|island|pills}"
+        exit 1
+        ;;
+esac
+
+mkdir -p "$HOME/.config/waybar" "$HOME/.cache"
+echo "$STYLE" > "$STATE_FILE"
+
+# Shared module definitions
+read -r -d '' MODULES_BODY << 'EOF' || true
+    "hyprland/workspaces": {
+        "format": "{name}",
+        "disable-scroll": false,
+        "all-outputs": false,
+        "on-click": "activate",
+        "on-scroll-up": "hyprctl dispatch workspace e+1",
+        "on-scroll-down": "hyprctl dispatch workspace e-1",
+        "persistent-workspaces": { "*": 4 },
+        "show-special": true,
+        "special-visible-only": true
+    },
+    "clock": {
+        "interval": 1,
+        "format": "{:%I:%M:%S %p  %A %d/%m/%Y}",
+        "format-alt": "{:%H:%M  %a %d %b}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>"
+    },
+    "custom/iat": {
+        "exec": "~/.config/waybar/scripts/iat-countdown.sh",
+        "return-type": "json",
+        "interval": 3600
+    },
+    "pulseaudio": {
+        "scroll-step": 5,
+        "format": "{icon}",
+        "format-muted": "󰝟",
+        "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+        "tooltip-format": "{desc}\nVolume: {volume}%",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "kitty --title 'Audio Mixer' -e wiremix"
+    },
+    "custom/battery-mode": {
+        "exec": "~/.config/waybar/scripts/power-profile.sh",
+        "return-type": "json",
+        "interval": 15,
+        "signal": 8,
+        "on-click-right": "~/.config/waybar/scripts/power-profile.sh --cycle"
+    },
+    "custom/theme": {
+        "exec": "~/.local/bin/theme-sync --status-json",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 9,
+        "on-click": "~/.local/bin/theme-sync --random",
+        "on-click-right": "~/.config/rofi/scripts/chrysalis-wallpaper.sh",
+        "on-click-middle": "~/.local/bin/theme-sync --mode toggle"
+    },
+    "network": {
+        "interval": 5,
+        "format-wifi": "{icon}",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰤭",
+        "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\nIP: {ipaddr}",
+        "tooltip-format-disconnected": "Offline",
+        "on-click-right": "kitty --title 'Network Manager' -e nmtui"
+    },
+    "tray": {
+        "icon-size": 13,
+        "spacing": 6
+    }
+EOF
+
+if [ "$STYLE" = "centered" ] || [ "$STYLE" = "island" ]; then
+    MARGIN_TOP=0
+    [ "$STYLE" = "island" ] && MARGIN_TOP=6
+    cat > "$CFG" << EOF
+{
+    "layer": "top",
+    "position": "top",
+    "height": 28,
+    "margin-top": ${MARGIN_TOP},
+    "spacing": 0,
+    "reload_style_on_change": true,
+    "modules-left": [],
+    "modules-center": ["group/center-bar"],
+    "modules-right": [],
+    "group/center-bar": {
+        "orientation": "horizontal",
+        "modules": [
+            "hyprland/workspaces",
+            "clock",
+            "custom/iat",
+            "pulseaudio",
+            "custom/battery-mode",
+            "custom/theme",
+            "network",
+            "tray"
+        ]
+    },
+${MODULES_BODY}
+}
+EOF
+else
+    MARGIN_TOP=0
+    MARGIN_LR=0
+    HEIGHT=30
+    if [ "$STYLE" = "pills" ]; then
+        MARGIN_TOP=6
+        MARGIN_LR=10
+        HEIGHT=32
+    fi
+    cat > "$CFG" << EOF
+{
+    "layer": "top",
+    "position": "top",
+    "height": ${HEIGHT},
+    "margin-top": ${MARGIN_TOP},
+    "margin-left": ${MARGIN_LR},
+    "margin-right": ${MARGIN_LR},
+    "spacing": 8,
+    "reload_style_on_change": true,
+    "modules-left": ["hyprland/workspaces"],
+    "modules-center": ["clock", "custom/iat"],
+    "modules-right": ["pulseaudio", "custom/battery-mode", "custom/theme", "network", "tray"],
+${MODULES_BODY}
+}
+EOF
+fi
+
+# Generate matching style.css
+RADIUS="0px"
+BAR_BG="transparent"
+CENTER_BG="@surface_glass"
+CENTER_BORDER="none"
+PILL_BG="transparent"
+PILL_BORDER="none"
+PILL_PAD="0 8px"
+
+case "$STYLE" in
+    centered)
+        RADIUS="0px"
+        BAR_BG="transparent"
+        CENTER_BG="@surface_glass"
+        ;;
+    strip)
+        RADIUS="0px"
+        BAR_BG="@surface_glass"
+        CENTER_BG="transparent"
+        ;;
+    island)
+        RADIUS="0px"
+        BAR_BG="transparent"
+        CENTER_BG="@surface_glass"
+        CENTER_BORDER="1px solid @outline_accent"
+        ;;
+    pills)
+        RADIUS="14px"
+        BAR_BG="transparent"
+        CENTER_BG="transparent"
+        PILL_BG="@surface_glass"
+        PILL_BORDER="1px solid @outline_subtle"
+        PILL_PAD="0 12px"
+        ;;
+esac
+
+cat > "$CSS" << EOF
+/* Iris Waybar — Style: ${STYLE} (Dynamic Material You 3 colors) */
+@import "colors.css";
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "Adwaita Sans", sans-serif;
+    font-size: 11.5px;
+    font-weight: 500;
+    min-height: 0;
+    border: none;
+    border-radius: ${RADIUS};
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window#waybar {
+    background-color: ${BAR_BG};
+    color: @fg;
+}
+
+tooltip {
+    background-color: @surface_solid;
+    border: 1px solid @outline_accent;
+    border-radius: 0px;
+    color: @fg;
+}
+
+tooltip label {
+    color: @fg;
+    font-size: 12px;
+    padding: 5px 8px;
+}
+
+#center-bar {
+    background-color: ${CENTER_BG};
+    border: ${CENTER_BORDER};
+    padding: 0 8px 0 0;
+}
+
+#workspaces {
+    background-color: ${PILL_BG};
+    border: ${PILL_BORDER};
+    padding: 0;
+    margin: 0 8px 0 0;
+}
+
+#workspaces button {
+    min-width: 26px;
+    padding: 0 5px;
+    color: @fg_dim;
+    background-color: transparent;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+#workspaces button:not(.empty) { color: @fg_muted; }
+#workspaces button:hover { background-color: @surface_hover; color: @fg; }
+#workspaces button.active { background-color: @primary; color: @on_primary; font-weight: 700; }
+#workspaces button.urgent { background-color: @danger; color: @on_danger; }
+
+#clock {
+    background-color: ${PILL_BG};
+    border: ${PILL_BORDER};
+    color: @fg;
+    padding: ${PILL_PAD};
+}
+
+#custom-iat {
+    background-color: ${PILL_BG};
+    border: ${PILL_BORDER};
+    color: @primary;
+    font-weight: 600;
+    padding: ${PILL_PAD};
+}
+
+#pulseaudio,
+#custom-battery-mode,
+#custom-theme,
+#network,
+#tray {
+    background-color: ${PILL_BG};
+    border: ${PILL_BORDER};
+    font-size: 13px;
+    color: @secondary;
+    padding: ${PILL_PAD};
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+#pulseaudio:hover,
+#custom-battery-mode:hover,
+#custom-theme:hover,
+#network:hover {
+    color: @fg;
+    background-color: @surface_hover;
+}
+
+#custom-battery-mode.performance { color: @primary; }
+#custom-battery-mode.power-saver { color: @tertiary; }
+#custom-battery-mode.warning { color: @warn; }
+#custom-battery-mode.critical { color: @danger; }
+#pulseaudio.muted, #network.disconnected { color: @danger; }
+#custom-theme { color: @primary; }
+EOF
+
+pkill -x waybar 2>/dev/null || true
+sleep 0.25
+setsid -f waybar >/tmp/waybar-iris.log 2>&1
+echo "Waybar switched to style: $STYLE"

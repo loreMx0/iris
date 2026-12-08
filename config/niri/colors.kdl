@@ -1,12 +1,12 @@
-// Chrysalis Niri Dynamic Colors — Auto-generated from AnimeWaiting.png (dark)
+// Chrysalis Niri Dynamic Colors — Auto-generated from mountains_lake_clouds_dark_sun.webp (dark)
 layout {
-    background-color "#0d0e13"
+    background-color "#041012"
     tab-indicator {
-        active-color "#b8c4ff"
-        inactive-color "#45464f"
+        active-color "#00dbed"
+        inactive-color "#3c494b"
         urgent-color "#ffb4ab"
     }
     insert-hint {
-        color "#b8c4ff44"
+        color "#00dbed44"
     }
 }

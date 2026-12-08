@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# Turn an ADB-connected Android phone (Vivo Y91) into a Hyprland second monitor over USB (wayvnc + AVNC)
+set -euo pipefail
+
+OUTPUT_NAME="PHONE-1"
+VNC_PORT=5900
+PID_FILE="$HOME/.cache/phone-monitor.pid"
+LOG_FILE="$HOME/.cache/phone-monitor.log"
+APK_PATH="$HOME/Downloads/AVNC.apk"
+
+check_adb() {
+    local state
+    state="$(adb get-state 2>&1 || true)"
+    if [[ "$state" != "device" ]]; then
+        echo "ADB phone not ready ($state)." >&2
+        echo "Unlock your Vivo Y91 and tap 'Allow USB debugging' (check 'Always allow')." >&2
+        exit 1
+    fi
+}
+
+get_phone_landscape_res() {
+    local raw w h
+    raw="$(adb shell wm size 2>/dev/null | awk '/Physical size:/{print $3}' | tr -d '\r' || true)"
+    if [[ "$raw" =~ ^([0-9]+)x([0-9]+)$ ]]; then
+        w="${BASH_REMATCH[1]}"
+        h="${BASH_REMATCH[2]}"
+        if (( h > w )); then
+            echo "${h}x${w}"
+        else
+            echo "${w}x${h}"
+        fi
+    else
+        echo "1520x720"
+    fi
+}
+
+cmd_off() {
+    if [[ -f "$PID_FILE" ]]; then
+        local pid
+        pid="$(cat "$PID_FILE" 2>/dev/null || true)"
+        if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+            kill "$pid" 2>/dev/null || true
+            sleep 0.2
+            kill -9 "$pid" 2>/dev/null || true
+        fi
+        rm -f "$PID_FILE"
+    fi
+    pkill -f "wayvnc.*--output=${OUTPUT_NAME}" 2>/dev/null || true
+    adb reverse --remove "tcp:${VNC_PORT}" >/dev/null 2>&1 || true
+    if hyprctl monitors -j 2>/dev/null | grep -q "\"name\": \"${OUTPUT_NAME}\""; then
+        hyprctl output remove "$OUTPUT_NAME" >/dev/null 2>&1 || true
+    fi
+    echo "Phone monitor stopped (${OUTPUT_NAME} removed, USB tunnel closed)."
+}
+
+cmd_on() {
+    local side="${1:-right}"
+    if ! command -v wayvnc >/dev/null 2>&1; then
+        echo "wayvnc is not installed. Install it first with:" >&2
+        echo "  sudo pacman -S wayvnc" >&2
+        exit 1
+    fi
+
+    check_adb
+    cmd_off >/dev/null 2>&1 || true
+
+    local res w h pos
+    res="$(get_phone_landscape_res)"
+    w="${res%x*}"
+    h="${res#*x}"
+
+    # eDP-1 is 1920x1080 @ 1.2 scale -> logical width 1600
+    if [[ "$side" == "left" ]]; then
+        pos="-${w}x0"
+    else
+        pos="1600x0"
+    fi
+
+    # 1. Create Hyprland headless virtual display & pin Workspace 10 to PHONE-1
+    hyprctl output create headless "$OUTPUT_NAME" >/dev/null
+    sleep 0.3
+    hyprctl keyword monitor "${OUTPUT_NAME},${w}x${h}@60,${pos},1" >/dev/null
+    hyprctl dispatch 'hl.dsp.focus({ workspace = 10 })' >/dev/null 2>&1 || true
+    hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })' >/dev/null 2>&1 || true
+    sleep 0.3
+
+    # 2. Tunnel VNC over USB (zero Wi-Fi latency)
+    adb reverse "tcp:${VNC_PORT}" "tcp:${VNC_PORT}" >/dev/null
+
+    # 3. Start lightweight 30 FPS wayvnc bound strictly to localhost
+    mkdir -p "$HOME/.cache"
+    nohup wayvnc \
+        --config="$HOME/.config/wayvnc/config" \
+        --output="$OUTPUT_NAME" \
+        --max-fps=30 \
+        --render-cursor \
+        127.0.0.1 "$VNC_PORT" >"$LOG_FILE" 2>&1 &
+    echo $! > "$PID_FILE"
+    sleep 0.4
+
+    if ! kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+        echo "wayvnc failed to start. Log:" >&2
+        cat "$LOG_FILE" >&2
+        cmd_off >/dev/null 2>&1 || true
+        exit 1
+    fi
+
+    # 4. Install AVNC on phone if missing and APK is present, then open it
+    if ! adb shell pm list packages 2>/dev/null | grep -q "com.gaurav.avnc"; then
+        if [[ -f "$APK_PATH" ]]; then
+            echo "Installing AVNC on Vivo Y91..."
+            adb install -r "$APK_PATH" >/dev/null 2>&1 || true
+        fi
+    fi
+    if adb shell pm list packages 2>/dev/null | grep -q "com.gaurav.avnc"; then
+        adb shell am start -a android.intent.action.VIEW -d "vnc://127.0.0.1:${VNC_PORT}" com.gaurav.avnc >/dev/null 2>&1 || \
+        adb shell monkey -p com.gaurav.avnc -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+    fi
+
+    echo "Second monitor active!"
+    echo "  Virtual output : ${OUTPUT_NAME} (${w}x${h}@60, ${side} of eDP-1)"
+    echo "  USB VNC target : 127.0.0.1:${VNC_PORT} (no password)"
+    echo "  Tip            : Rotate phone to landscape; drag windows right off eDP-1 onto the phone."
+}
+
+cmd_status() {
+    local mon="OFF" vnc="OFF" usb="OFF"
+    hyprctl monitors -j 2>/dev/null | grep -q "\"name\": \"${OUTPUT_NAME}\"" && mon="ON"
+    [[ -f "$PID_FILE" ]] && kill -0 "$(cat "$PID_FILE" 2>/dev/null || echo 0)" 2>/dev/null && vnc="ON"
+    adb reverse --list 2>/dev/null | grep -q "tcp:${VNC_PORT}" && usb="ON"
+    echo "Output (${OUTPUT_NAME}): ${mon} | wayvnc: ${vnc} | USB tunnel (:${VNC_PORT}): ${usb}"
+}
+
+case "${1:-on}" in
+    on)     cmd_on "${2:-right}" ;;
+    off)    cmd_off ;;
+    status) cmd_status ;;
+    *)
+        echo "Usage: phone-monitor [on [right|left] | off | status]" >&2
+        exit 1
+        ;;
+esac

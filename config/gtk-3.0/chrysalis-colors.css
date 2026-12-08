@@ -1,41 +1,41 @@
-/* Chrysalis GTK3 Theme — Auto-generated from AnimeWaiting.png (dark) */
-@define-color theme_bg_color #121318;
-@define-color theme_fg_color #e3e1e9;
-@define-color theme_base_color #0d0e13;
-@define-color theme_text_color #e3e1e9;
-@define-color theme_selected_bg_color #b8c4ff;
-@define-color theme_selected_fg_color #1f2d61;
-@define-color insensitive_bg_color #1a1b21;
-@define-color insensitive_fg_color #90909a;
-@define-color borders #45464f;
-@define-color accent_color #b8c4ff;
-@define-color accent_bg_color #b8c4ff;
-@define-color accent_fg_color #1f2d61;
+/* Chrysalis GTK3 Theme — Auto-generated from mountains_lake_clouds_dark_sun.webp (dark) */
+@define-color theme_bg_color #091517;
+@define-color theme_fg_color #d7e5e7;
+@define-color theme_base_color #041012;
+@define-color theme_text_color #d7e5e7;
+@define-color theme_selected_bg_color #00dbed;
+@define-color theme_selected_fg_color #00363b;
+@define-color insensitive_bg_color #111e1f;
+@define-color insensitive_fg_color #869395;
+@define-color borders #3c494b;
+@define-color accent_color #00dbed;
+@define-color accent_bg_color #00dbed;
+@define-color accent_fg_color #00363b;
 
 window, .background {
-    background-color: #121318;
-    color: #e3e1e9;
+    background-color: #091517;
+    color: #d7e5e7;
 }
 
 .view, iconview, treeview.view, textview text {
-    background-color: #0d0e13;
-    color: #e3e1e9;
+    background-color: #041012;
+    color: #d7e5e7;
 }
 
 .view:selected, iconview:selected, treeview.view:selected, row:selected {
-    background-color: #b8c4ff;
-    color: #1f2d61;
+    background-color: #00dbed;
+    color: #00363b;
 }
 
 headerbar, .titlebar, menubar, toolbar {
-    background-color: #1f1f25;
-    color: #e3e1e9;
-    border-color: #45464f;
+    background-color: #152223;
+    color: #d7e5e7;
+    border-color: #3c494b;
 }
 
 placessidebar, .sidebar, .sidebar list, .sidebar row {
-    background-color: #1a1b21;
-    color: #e3e1e9;
+    background-color: #111e1f;
+    color: #d7e5e7;
 }
 
 window, decoration, .titlebar, headerbar, popover, menu, button, entry,

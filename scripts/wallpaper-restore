@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -d "/run/user/$UID" ]; then
+    export XDG_RUNTIME_DIR="/run/user/$UID"
+fi
+
+LOCK_FILE="/tmp/chrysalis-wallpaper-restore-${UID}.lock"
+exec 9>"$LOCK_FILE"
+flock -n 9 || exit 0
+
+WALL_STATE="${XDG_CACHE_HOME:-$HOME/.cache}/current_wallpaper"
+LIVE_STATE="${XDG_CACHE_HOME:-$HOME/.cache}/iris-live-wallpaper-state"
+WALL_DIR="$HOME/Pictures/wallpapers"
+WALL=""
+
+ensure_awww_daemon() {
+    [ -n "${WAYLAND_DISPLAY:-}" ] || return 1
+    command -v awww >/dev/null 2>&1 || return 1
+    command -v awww-daemon >/dev/null 2>&1 || return 1
+
+    if awww query >/dev/null 2>&1; then
+        return 0
+    fi
+
+    if ! pgrep -u "$UID" -x awww-daemon >/dev/null 2>&1; then
+        setsid -f awww-daemon 9>&- >/dev/null 2>&1
+    fi
+
+    local i
+    for i in $(seq 1 30); do
+        if awww query >/dev/null 2>&1; then
+            return 0
+        fi
+        sleep 0.1
+    done
+    return 1
+}
+
+if [ -f "$WALL_STATE" ]; then
+    CANDIDATE="$(cat "$WALL_STATE" 2>/dev/null || true)"
+    [ -f "$CANDIDATE" ] && WALL="$CANDIDATE"
+fi
+
+if [ -z "$WALL" ] && [ -d "$WALL_DIR" ]; then
+    WALL="$(find "$WALL_DIR" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort | head -n1)"
+fi
+
+if ensure_awww_daemon; then
+    LIVE_APPLIED=0
+    if [ -f "$LIVE_STATE" ]; then
+        LIVE_ANIM="$(awk -F= '/^ANIM=/{print substr($0,6); exit}' "$LIVE_STATE" 2>/dev/null || true)"
+        LIVE_STATIC="$(awk -F= '/^STATIC=/{print substr($0,8); exit}' "$LIVE_STATE" 2>/dev/null || true)"
+        if [ -n "$LIVE_ANIM" ] && [ -f "$LIVE_ANIM" ]; then
+            WINS="$(hyprctl activeworkspace -j 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("windows", 0))' 2>/dev/null || echo 0)"
+            if [ "$WINS" -gt 0 ] && [ -n "$LIVE_STATIC" ] && [ -f "$LIVE_STATIC" ]; then
+                awww img "$LIVE_STATIC" --transition-type none >/dev/null 2>&1 || true
+            else
+                awww img "$LIVE_ANIM" --transition-type none >/dev/null 2>&1 || true
+            fi
+            LIVE_APPLIED=1
+        fi
+    fi
+
+    if [ "$LIVE_APPLIED" -eq 0 ] && [ -n "$WALL" ] && [ -f "$WALL" ]; then
+        printf '%s\n' "$WALL" > "$WALL_STATE"
+        awww img "$WALL" --transition-type none >/dev/null 2>&1 || true
+    fi
+elif [ -n "$WALL" ] && [ -f "$WALL" ] && command -v swaybg >/dev/null 2>&1 && [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    printf '%s\n' "$WALL" > "$WALL_STATE"
+    pkill -x swaybg >/dev/null 2>&1 || true
+    setsid swaybg -i "$WALL" -m fill 9>&- >/dev/null 2>&1 &
+    disown || true
+fi
+
+# Sync dynamic theme from restored wallpaper across all surfaces
+if [ -x "$HOME/.local/bin/theme-sync" ]; then
+    "$HOME/.local/bin/theme-sync" --auto --no-notify 9>&- >/dev/null 2>&1 || true
+fi

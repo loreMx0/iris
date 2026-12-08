@@ -57,6 +57,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("~/local/bin/waybar-autohide.sh")
 	hl.exec_cmd("hyprctl setcursor SilksongCursor 32")
 	hl.exec_cmd("/home/btw/.local/bin/iat-study-os")
+	hl.exec_cmd("/home/btw/.local/bin/iris-workspace-watcher")
 end)
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----

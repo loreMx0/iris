@@ -77,7 +77,6 @@ hl.unbind("SUPER + I")
 hl.bind("SUPER + I", hl.dsp.exec_raw("~/.config/rofi/scripts/launcher.sh --toggle install"))
 hl.unbind("SUPER + SHIFT + T")
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("chrysalis-tg-lectures"))
-hl.bind("SHIFT + T", hl.dsp.exec_cmd("kitty --title \"TG Lectures TUI\" -e ~/.local/bin/tg-tui"))
 
 -- Autostart
 hl.on("hyprland.start", function()

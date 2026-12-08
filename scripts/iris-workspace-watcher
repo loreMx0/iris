@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""
+Iris Smart Workspace Watcher (Event-Driven via Hyprland .socket2.sock — 0% Idle CPU)
+- Active workspace has >= 1 window -> kills Waybar (full screen space) & pauses live wallpaper (static keyframe)
+- Active workspace has 0 windows   -> starts Waybar & resumes live animated WebP wallpaper
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+STATE_FILE = Path.home() / ".cache" / "iris-live-wallpaper-state"
+TRIGGER_EVENTS = {
+    "workspace",
+    "workspacev2",
+    "focusedmon",
+    "focusedmonv2",
+    "openwindow",
+    "closewindow",
+    "movewindow",
+    "movewindowv2",
+    "destroyworkspace",
+    "destroyworkspacev2",
+}
+
+
+def read_live_state() -> tuple[str, str]:
+    anim, static = "", ""
+    if STATE_FILE.exists():
+        for line in STATE_FILE.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("ANIM="):
+                anim = line.split("=", 1)[1].strip()
+            elif line.startswith("STATIC="):
+                static = line.split("=", 1)[1].strip()
+    return anim, static
+
+
+def active_workspace_windows() -> int:
+    try:
+        out = subprocess.check_output(
+            ["hyprctl", "activeworkspace", "-j"],
+            stderr=subprocess.DEVNULL,
+            timeout=1.5,
+        )
+        data = json.loads(out.decode("utf-8", errors="ignore"))
+        return int(data.get("windows", 0))
+    except Exception:
+        return 0
+
+
+def waybar_running() -> bool:
+    return subprocess.run(["pgrep", "-x", "waybar"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+def ensure_awww_daemon() -> bool:
+    if not shutil.which("awww"):
+        return False
+    runtime_dir = f"/run/user/{os.getuid()}"
+    if not os.environ.get("XDG_RUNTIME_DIR") and Path(runtime_dir).is_dir():
+        os.environ["XDG_RUNTIME_DIR"] = runtime_dir
+    try:
+        if subprocess.run(["awww", "query"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1.5).returncode == 0:
+            return True
+    except Exception:
+        pass
+    if not os.environ.get("WAYLAND_DISPLAY") or not shutil.which("awww-daemon"):
+        return False
+    if subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "awww-daemon"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+        subprocess.Popen(["awww-daemon"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, close_fds=True)
+    for _ in range(30):
+        try:
+            if subprocess.run(["awww", "query"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1.5).returncode == 0:
+                return True
+        except Exception:
+            pass
+        time.sleep(0.1)
+    return False
+
+
+def apply_empty_state(is_empty: bool, last_state: list[bool | None]) -> None:
+    if last_state[0] is is_empty:
+        return
+    last_state[0] = is_empty
+    anim, static = read_live_state()
+
+    if is_empty:
+        # Empty workspace -> show Waybar + play live wallpaper
+        if not waybar_running():
+            subprocess.Popen(
+                ["waybar"],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        if anim and Path(anim).exists() and ensure_awww_daemon():
+            subprocess.Popen(
+                ["awww", "img", anim, "--transition-type", "none"],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+    else:
+        # App open in workspace -> kill Waybar for full screen space + pause live wallpaper
+        if waybar_running():
+            subprocess.run(["pkill", "-x", "waybar"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if static and Path(static).exists() and ensure_awww_daemon():
+            subprocess.Popen(
+                ["awww", "img", static, "--transition-type", "none"],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+
+
+def find_socket2() -> str | None:
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+    rt = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    if sig:
+        p = Path(rt) / "hypr" / sig / ".socket2.sock"
+        if p.exists():
+            return str(p)
+    hypr_dir = Path(rt) / "hypr"
+    if hypr_dir.is_dir():
+        for d in sorted(hypr_dir.iterdir(), key=lambda x: x.stat().st_mtime, reverse=True):
+            p = d / ".socket2.sock"
+            if p.exists():
+                return str(p)
+    return None
+
+
+def main() -> int:
+    last_state: list[bool | None] = [None]
+    # Sync immediately on startup
+    apply_empty_state(active_workspace_windows() == 0, last_state)
+
+    while True:
+        sock_path = find_socket2()
+        if not sock_path:
+            time.sleep(2.0)
+            continue
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+                s.connect(sock_path)
+                buf = ""
+                while True:
+                    chunk = s.recv(4096)
+                    if not chunk:
+                        break
+                    buf += chunk.decode("utf-8", errors="ignore")
+                    while "\n" in buf:
+                        line, buf = buf.split("\n", 1)
+                        ev = line.split(">>", 1)[0].strip()
+                        if ev in TRIGGER_EVENTS:
+                            # Tiny settle delay so Hyprland updates workspace window count
+                            time.sleep(0.05)
+                            apply_empty_state(active_workspace_windows() == 0, last_state)
+        except Exception:
+            time.sleep(1.0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Retina Event-Driven Notification Logger (0% idle CPU via dbus-monitor)
+set -euo pipefail
+
+HIST_DIR="$HOME/.cache/retina"
+HIST_FILE="$HIST_DIR/history.tsv"
+mkdir -p "$HIST_DIR"
+touch "$HIST_FILE"
+
+# Ensure only one logger instance runs
+LOCK_FILE="$HIST_DIR/logger.lock"
+exec 9>"$LOCK_FILE"
+flock -n 9 || exit 0
+
+exec python3 -u - << 'PYEOF'
+import fcntl, os, signal, subprocess, sys, time
+
+hist = os.path.expanduser("~/.cache/retina/history.tsv")
+hist_lock = os.path.expanduser("~/.cache/retina/history.lock")
+
+proc = subprocess.Popen(
+    ["dbus-monitor", "--session", "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"],
+    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1
+)
+
+def on_term(signum, frame):
+    try:
+        proc.terminate()
+    except Exception:
+        pass
+    sys.exit(0)
+
+signal.signal(signal.SIGTERM, on_term)
+signal.signal(signal.SIGINT, on_term)
+
+def clean(s):
+    return s.replace("\t", " ").replace("\n", " ").replace("\r", " ").strip()
+
+def flush_notif(vals):
+    # Notify(app_name, replaces_id, app_icon, summary, body, ...) -> strings [0]=app, [1]=icon, [2]=summary, [3]=body
+    if len(vals) < 3:
+        return
+    app = clean(vals[0]) or "System"
+    summary = clean(vals[2])
+    body = clean(vals[3]) if len(vals) > 3 else ""
+    if not summary and not body:
+        return
+    ts = time.strftime("%H:%M")
+    line = f"{ts}\t{app[:40]}\t{summary[:150]}\t{body[:240]}\n"
+    try:
+        with open(hist_lock, "a+") as lf:
+            fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+            try:
+                lines = []
+                if os.path.exists(hist):
+                    with open(hist, "r", encoding="utf-8", errors="ignore") as f:
+                        lines = f.readlines()[-199:]
+                lines.append(line)
+                tmp = f"{hist}.tmp.{os.getpid()}"
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.writelines(lines)
+                os.replace(tmp, hist)
+            finally:
+                fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+    except Exception:
+        pass
+
+in_call = False
+in_multiline = False
+cur_str = []
+strings = []
+
+for raw in proc.stdout:
+    line = raw.rstrip("\r\n")
+    if "member=Notify" in line and line.startswith("method call"):
+        if in_call and strings:
+            flush_notif(strings)
+        in_call = True
+        in_multiline = False
+        cur_str = []
+        strings = []
+        continue
+
+    if not in_call:
+        continue
+
+    if in_multiline:
+        if line.endswith('"') and not line.endswith('\\"'):
+            cur_str.append(line[:-1])
+            strings.append(" ".join(cur_str))
+            cur_str = []
+            in_multiline = False
+            if len(strings) >= 4:
+                flush_notif(strings)
+                in_call = False
+                strings = []
+        else:
+            cur_str.append(line)
+        continue
+
+    stripped = line.lstrip()
+    if stripped.startswith('string "'):
+        rest = stripped[8:]
+        if rest.endswith('"') and not rest.endswith('\\"'):
+            strings.append(rest[:-1])
+            if len(strings) >= 4:
+                flush_notif(strings)
+                in_call = False
+                strings = []
+        else:
+            cur_str = [rest]
+            in_multiline = True
+    elif stripped.startswith("array [") or line.startswith("method ") or line.startswith("signal "):
+        if strings:
+            flush_notif(strings)
+        in_call = False
+        in_multiline = False
+        strings = []
+PYEOF

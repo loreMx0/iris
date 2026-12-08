@@ -1,4 +1,4 @@
-# Chrysalis Mako Config (0px sharp corners) — Auto-generated from AnimeWaiting.png (dark)
+# Chrysalis Mako Config (0px sharp corners) — Auto-generated from mountains_lake_clouds_dark_sun.webp (dark)
 font=Adwaita Sans 10.5
 width=340
 height=130
@@ -13,13 +13,13 @@ ignore-timeout=0
 layer=overlay
 anchor=top-right
 
-background-color=#0d0e13e0
-text-color=#e3e1e9ff
-border-color=#b8c4ff99
-progress-color=over #b8c4ff4c
+background-color=#041012e0
+text-color=#d7e5e7ff
+border-color=#00dbed99
+progress-color=over #00dbed4c
 
 [urgency=low]
-border-color=#45464fa6
+border-color=#3c494ba6
 default-timeout=3000
 
 [urgency=high]

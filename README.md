@@ -92,3 +92,17 @@ Required Arch packages (core):
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Native Iris Desktop Suite (`apps/` & `scripts/`)
+
+All custom apps are written in lean **C11** (plus a small Go/Tarang FX helper for Sclera), synced live to `~/.config/kitty/chrysalis-colors.conf`, styled with strict **0px sharp corners**, and tuned for ultra-low RAM/CPU hardware (Intel Celeron N3350, 3.7 GiB RAM).
+
+| App / Tool | Source | Keybind / Command | What It Does |
+| :--- | :--- | :--- | :--- |
+| **Iris Control Center** | `apps/iris-settings/` | `Super + Shift + N` | C11 + GTK4 unified settings app (themes, Waybar styles, Hyprland, live wallpapers, power) |
+| **Sclera** | `apps/sclera/` | `Super + Shift + D` | Ad-free YouTube Music CLI player (`libmpv` + `libcurl` + `yt-dlp` + Kitty cover art + Tarang FX + offline saves & playlists) |
+| **Cornea** | `apps/cornea/` | `cornea` / `cornea --phone` | Companion telemetry dashboard (CPU/RAM/ZRAM/Temp/Bat, Pomodoro, media, notifications) with USB phone-offloaded web mode |
+| **Retina** | `apps/retina/` + `scripts/retina-logger` | `Super + Shift + I` | Smart notification center & event-driven D-Bus history logger with Mako Do Not Disturb toggle |
+| **Unified Iris Hub** | `apps/iris-hub/` | `Super + /` | Quick-launch command palette & live Hyprland-Lua keybind cheat-sheet |
+| **Phone Second Monitor** | `scripts/phone-monitor` | `phone-monitor on/off` | Turns an ADB-connected Android phone into a Hyprland virtual display (`PHONE-1`, Workspace 10) over USB via `wayvnc` + AVNC |
+| **Smart Waybar & Live Wallpaper** | `scripts/iris-waybar-style`, `scripts/iris-live-wallpaper`, `scripts/iris-workspace-watcher` | Rofi / Iris Settings | 4 Waybar layouts (`pills`/`strip`/`island`/`centered`), battery power-profile toggle, and auto-hide/pause when a window is open |

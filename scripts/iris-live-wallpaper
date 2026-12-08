@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Iris Lightweight Live Wallpaper — 1280x720@20fps animated WebP via awww + static keyframe for auto-pause
+set -euo pipefail
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -d "/run/user/$UID" ]; then
+    export XDG_RUNTIME_DIR="/run/user/$UID"
+fi
+
+CACHE_DIR="$HOME/.cache/iris-live-wallpapers"
+STATE_FILE="$HOME/.cache/iris-live-wallpaper-state"
+mkdir -p "$CACHE_DIR" "$HOME/.cache"
+
+ensure_awww_daemon() {
+    [ -n "${WAYLAND_DISPLAY:-}" ] || return 1
+    command -v awww >/dev/null 2>&1 || return 1
+    command -v awww-daemon >/dev/null 2>&1 || return 1
+
+    if awww query >/dev/null 2>&1; then
+        return 0
+    fi
+
+    if ! pgrep -u "$UID" -x awww-daemon >/dev/null 2>&1; then
+        setsid -f awww-daemon >/dev/null 2>&1
+    fi
+
+    local i
+    for i in $(seq 1 30); do
+        if awww query >/dev/null 2>&1; then
+            return 0
+        fi
+        sleep 0.1
+    done
+    return 1
+}
+
+if [ "${1:-}" = "--stop" ]; then
+    rm -f "$STATE_FILE" "$HOME/.cache/iris-current-live-wallpaper"
+    WALL="$(cat "$HOME/.cache/current_wallpaper" 2>/dev/null || true)"
+    if [ -n "$WALL" ] && [ -f "$WALL" ]; then
+        if ensure_awww_daemon; then
+            awww img "$WALL" --transition-type simple --transition-fps 30 2>/dev/null || true
+        fi
+        if [ -x "$HOME/.local/bin/theme-sync" ]; then
+            "$HOME/.local/bin/theme-sync" --auto --no-notify >/dev/null 2>&1 || true
+        fi
+    elif [ -x "$HOME/.local/bin/wallpaper-restore" ]; then
+        "$HOME/.local/bin/wallpaper-restore" >/dev/null 2>&1 || true
+    fi
+    echo "Stopped live wallpaper."
+    exit 0
+fi
+
+SRC="${1:-$HOME/chrysalis-boot-themes/sddm/chrysalis-sddm/assets/bg.mp4}"
+
+if [ "$SRC" = "--pick" ]; then
+    CHOICE="$(find "$HOME/qylock/themes" -name 'bg.mp4' 2>/dev/null | sed "s|$HOME/qylock/themes/||; s|/bg.mp4||" | sort | rofi -dmenu -i -p "LIVE WALLPAPER" -theme "$HOME/.config/rofi/chrysalis-clipboard.rasi" || true)"
+    [ -n "$CHOICE" ] || exit 0
+    SRC="$HOME/qylock/themes/$CHOICE/bg.mp4"
+fi
+
+if [ ! -f "$SRC" ]; then
+    echo "Video/GIF/WebP not found: $SRC"
+    exit 1
+fi
+
+# Ensure awww-daemon is running and ready
+if ! ensure_awww_daemon; then
+    echo "Failed to start or connect to awww-daemon" >&2
+    exit 1
+fi
+
+EXT="${SRC##*.}"
+EXT="${EXT,,}"
+HASH="$(printf '%s' "$SRC" | md5sum | cut -d' ' -f1)"
+
+if [ "$EXT" = "webp" ] || [ "$EXT" = "gif" ]; then
+    ANIM_OUT="$SRC"
+    FRAME_OUT="$CACHE_DIR/${HASH}_keyframe.png"
+    [ -f "$FRAME_OUT" ] || ffmpeg -y -hide_banner -loglevel error -i "$SRC" -frames:v 1 "$FRAME_OUT" 2>/dev/null || true
+else
+    # v2 = crisp 1280x720 @ 20fps, q=75
+    ANIM_OUT="$CACHE_DIR/${HASH}_720p20.webp"
+    FRAME_OUT="$CACHE_DIR/${HASH}_keyframe.png"
+
+    if [ ! -f "$ANIM_OUT" ]; then
+        echo "Encoding crisp 1280x720@20fps animated WebP (one-time cache)..."
+        ffmpeg -y -hide_banner -loglevel error \
+            -t 6 -i "$SRC" \
+            -vf "fps=20,scale=1280:-2:flags=lanczos" \
+            -vcodec libwebp_anim -loop 0 -preset default -q:v 75 -compression_level 4 -an \
+            "$ANIM_OUT"
+    fi
+
+    if [ ! -f "$FRAME_OUT" ]; then
+        ffmpeg -y -hide_banner -loglevel error -ss 1 -i "$SRC" -vf "scale=1920:-2:flags=lanczos" -frames:v 1 "$FRAME_OUT" 2>/dev/null || true
+    fi
+fi
+
+# Save live + static paths for iris-workspace-watcher auto-pause/resume
+cat > "$STATE_FILE" << EOF
+ANIM=$ANIM_OUT
+STATIC=${FRAME_OUT:-}
+EOF
+echo "$ANIM_OUT" > "$HOME/.cache/iris-current-live-wallpaper"
+
+# Sync Material You 3 colors from keyframe without overwriting static current_wallpaper
+if [ -n "${FRAME_OUT:-}" ] && [ -f "$FRAME_OUT" ] && [ -x "$HOME/.local/bin/theme-sync" ]; then
+    "$HOME/.local/bin/theme-sync" "$FRAME_OUT" --no-wall --keep-live-state --no-notify >/dev/null 2>&1 || true
+fi
+
+# Apply live animated WebP (or static if current workspace already has windows)
+WINS="$(hyprctl activeworkspace -j 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("windows", 0))' 2>/dev/null || echo 0)"
+if [ "$WINS" -gt 0 ] && [ -n "${FRAME_OUT:-}" ] && [ -f "$FRAME_OUT" ]; then
+    awww img "$FRAME_OUT" --transition-type none >/dev/null 2>&1 || true
+else
+    awww img "$ANIM_OUT" --transition-type fade --transition-duration 0.5 --transition-fps 30 >/dev/null 2>&1 || true
+fi
+
+echo "Live wallpaper ready: $ANIM_OUT ($(du -h "$ANIM_OUT" | cut -f1))"

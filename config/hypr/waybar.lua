@@ -3,7 +3,7 @@
 hl.layer_rule({
     name = "waybar-blur",
     match = { namespace = "^waybar$" },
-    blur = true,
+    blur = false,
     ignore_alpha = 0.05,
 })
 

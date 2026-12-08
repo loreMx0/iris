@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import colorsys
+import fcntl
 import json
 import os
 import random
@@ -150,17 +151,65 @@ def pick_random_wallpaper(exclude: Path | None = None) -> Path | None:
     return random.choice(imgs)
 
 
-def set_desktop_wallpaper(wallpaper: Path) -> None:
-    atomic_write(WALL_STATE, f"{wallpaper}\n")
+def ensure_awww_daemon() -> bool:
+    """Ensure awww-daemon is running on Wayland and ready to accept commands."""
+    if not shutil.which("awww"):
+        return False
 
-    awww_running = subprocess.run(
-        ["pgrep", "-x", "awww-daemon"],
+    runtime_dir = f"/run/user/{os.getuid()}"
+    if not os.environ.get("XDG_RUNTIME_DIR") and Path(runtime_dir).is_dir():
+        os.environ["XDG_RUNTIME_DIR"] = runtime_dir
+
+    try:
+        if subprocess.run(
+            ["awww", "query"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=1.5,
+        ).returncode == 0:
+            return True
+    except Exception:
+        pass
+
+    if not os.environ.get("WAYLAND_DISPLAY") or not shutil.which("awww-daemon"):
+        return False
+
+    daemon_running = subprocess.run(
+        ["pgrep", "-u", str(os.getuid()), "-x", "awww-daemon"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     ).returncode == 0
 
-    if awww_running and shutil.which("awww"):
-        subprocess.run(
+    if not daemon_running:
+        subprocess.Popen(
+            ["awww-daemon"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+            close_fds=True,
+        )
+
+    for _ in range(30):
+        try:
+            if subprocess.run(
+                ["awww", "query"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=1.5,
+            ).returncode == 0:
+                return True
+        except Exception:
+            pass
+        time.sleep(0.1)
+
+    return False
+
+
+def set_desktop_wallpaper(wallpaper: Path) -> None:
+    atomic_write(WALL_STATE, f"{wallpaper}\n")
+
+    if ensure_awww_daemon():
+        res = subprocess.run(
             [
                 "awww", "img", str(wallpaper),
                 "--transition-type", "grow",
@@ -169,8 +218,18 @@ def set_desktop_wallpaper(wallpaper: Path) -> None:
                 "--transition-fps", "60",
             ],
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
         )
+        if res.returncode != 0:
+            fallback = subprocess.run(
+                ["awww", "img", str(wallpaper), "--transition-type", "none"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            if fallback.returncode != 0 and fallback.stderr:
+                print(f"theme-sync: awww img failed: {fallback.stderr.strip()}", file=sys.stderr)
     elif shutil.which("swaybg") and os.environ.get("WAYLAND_DISPLAY"):
         subprocess.run(
             ["pkill", "-x", "swaybg"],
@@ -183,7 +242,10 @@ def set_desktop_wallpaper(wallpaper: Path) -> None:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             start_new_session=True,
+            close_fds=True,
         )
+    elif os.environ.get("WAYLAND_DISPLAY"):
+        print("theme-sync: failed to start or connect to awww-daemon", file=sys.stderr)
 
     if os.environ.get("DISPLAY") and shutil.which("feh"):
         subprocess.run(
@@ -913,6 +975,34 @@ riverctl border-color-urgent {urgent}
             subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def write_uvea_theme(p: dict[str, Any], wall_name: str, scheme: str) -> None:
+    """Sync active Chrysalis palette into the Uvea browser extension's theme.json."""
+    uvea_dir = HOME / "Projects" / "uvea" / "extension"
+    if not uvea_dir.is_dir():
+        return
+    payload = {
+        "name": "Chrysalis",
+        "wallpaper": wall_name,
+        "mode": p["mode"],
+        "scheme": scheme,
+        "bg": p["surface_container_lowest"],
+        "surface": p["surface"],
+        "surfaceHigh": p["surface_container_high"],
+        "text": p["on_surface"],
+        "textMuted": p["on_surface_variant"],
+        "primary": p["primary"],
+        "primaryContainer": p["primary_container"],
+        "onPrimaryContainer": p["on_primary_container"],
+        "secondary": p["secondary"],
+        "tertiary": p["tertiary"],
+        "outline": p["outline"],
+        "border": p["outline_variant"],
+        "error": p["error"],
+        "updatedAt": int(time.time()),
+    }
+    atomic_write(uvea_dir / "theme.json", json.dumps(payload, indent=2) + "\n")
+
+
 def write_btop_theme(p: dict[str, Any], wall_name: str) -> None:
     theme_path = CONFIG / "btop" / "themes" / "chrysalis.theme"
     content = f"""# Chrysalis Btop Theme — Auto-generated from {wall_name} ({p['mode']})
@@ -1027,12 +1117,13 @@ def main() -> int:
         help="Material You 3 scheme flavor",
     )
     parser.add_argument("--no-notify", action="store_true", help="Suppress desktop notification")
+    parser.add_argument("--no-wall", action="store_true", help="Only sync palette/theme without changing desktop wallpaper")
+    parser.add_argument("--keep-live-state", action="store_true", help="Preserve iris live wallpaper state file")
     parser.add_argument("--status-json", action="store_true", help="Print Waybar JSON status and exit")
     args = parser.parse_args()
 
-    state = load_saved_state()
-
     if args.status_json:
+        state = load_saved_state()
         wall_name = Path(state.get("wallpaper", "None")).stem
         mode = state.get("mode", "dark")
         primary = state.get("primary", "#adc6ff")
@@ -1052,6 +1143,14 @@ def main() -> int:
         print(json.dumps(payload))
         return 0
 
+    lock_path = Path(f"/tmp/chrysalis-theme-sync-{os.getuid()}.lock")
+    with open(lock_path, "w", encoding="utf-8") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        return _run_theme_sync(args)
+
+
+def _run_theme_sync(args: argparse.Namespace) -> int:
+    state = load_saved_state()
     current_wall = detect_live_wallpaper()
     wallpaper: Path | None = None
     should_set_wall = False
@@ -1069,9 +1168,12 @@ def main() -> int:
         print("theme-sync: no valid wallpaper found.", file=sys.stderr)
         return 1
 
-    if should_set_wall:
+    if should_set_wall and not args.no_wall:
+        if not args.keep_live_state:
+            for live_file in (CACHE / "iris-live-wallpaper-state", CACHE / "iris-current-live-wallpaper"):
+                live_file.unlink(missing_ok=True)
         set_desktop_wallpaper(wallpaper)
-    else:
+    elif not args.no_wall and not WALL_STATE.is_file():
         atomic_write(WALL_STATE, f"{wallpaper}\n")
 
     update_wallpaper_symlink(wallpaper)
@@ -1105,6 +1207,7 @@ def main() -> int:
     write_openbox_and_x11_themes(palette, wall_name)
     write_niri_colors(palette, wall_name)
     write_river_colors(palette, wall_name)
+    write_uvea_theme(palette, wall_name, scheme)
 
     state_out = {
         "wallpaper": str(wallpaper),

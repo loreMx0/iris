@@ -3,7 +3,7 @@
 -- Settings
 hl.config({
     animations = {
-        enabled = true,
+        enabled = false,
     },
     decoration = {
         active_opacity = 1.0,
@@ -13,7 +13,7 @@ hl.config({
             size = 5,
             vibrancy = 0.18,
         },
-        inactive_opacity = 0.85,
+        inactive_opacity = 1.0,
         rounding = 0,
         shadow = {
             enabled = false,
@@ -77,7 +77,6 @@ hl.unbind("SUPER + I")
 hl.bind("SUPER + I", hl.dsp.exec_raw("~/.config/rofi/scripts/launcher.sh --toggle install"))
 hl.unbind("SUPER + SHIFT + T")
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("chrysalis-tg-lectures"))
-hl.bind("SHIFT + T", hl.dsp.exec_cmd("kitty --title \"TG Lectures TUI\" -e ~/.local/bin/tg-tui"))
 
 -- Autostart
 hl.on("hyprland.start", function()

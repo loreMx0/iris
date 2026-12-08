@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Retina Notifications
+Comment=Smart notification history, search & Do Not Disturb
+Exec=kitty --title "Retina" -e /home/btw/.local/bin/retina
+Icon=preferences-desktop-notification
+Terminal=false
+Type=Application
+Categories=System;Utility;

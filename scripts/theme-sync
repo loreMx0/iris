@@ -653,6 +653,12 @@ default-timeout=0
 
 def write_gtk_colors(p: dict[str, Any], wall_name: str) -> None:
     is_dark = p["mode"] == "dark"
+    base_res = (
+        "resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css"
+        if is_dark
+        else "resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css"
+    )
+
     gtk4_css = f"""/* Chrysalis GTK4 / Libadwaita Theme — Auto-generated from {wall_name} ({p['mode']}) */
 @define-color accent_color {p['primary']};
 @define-color accent_bg_color {p['primary']};
@@ -719,7 +725,7 @@ switch, slider, progressbar, trough, row, list, dialog, toast, .navigation-sideb
 }}
 """
 
-    gtk3_css = f"""/* Chrysalis GTK3 Theme — Auto-generated from {wall_name} ({p['mode']}) */
+    gtk3_css = f"""/* Chrysalis GTK3 Wallpaper-Exact Theme — Auto-generated from {wall_name} ({p['mode']}) */
 @define-color theme_bg_color {p['surface']};
 @define-color theme_fg_color {p['on_surface']};
 @define-color theme_base_color {p['surface_container_lowest']};
@@ -728,49 +734,232 @@ switch, slider, progressbar, trough, row, list, dialog, toast, .navigation-sideb
 @define-color theme_selected_fg_color {p['on_primary']};
 @define-color insensitive_bg_color {p['surface_container_low']};
 @define-color insensitive_fg_color {p['outline']};
+@define-color unfocused_bg_color {p['surface']};
+@define-color unfocused_fg_color {p['on_surface_variant']};
+@define-color unfocused_base_color {p['surface_container_lowest']};
+@define-color unfocused_selected_bg_color {p.get('secondary_container', p['surface_container_high'])};
+@define-color unfocused_selected_fg_color {p.get('on_secondary_container', p['on_surface'])};
 @define-color borders {p['outline_variant']};
+@define-color unfocused_borders {p['outline_variant']};
 @define-color accent_color {p['primary']};
 @define-color accent_bg_color {p['primary']};
 @define-color accent_fg_color {p['on_primary']};
+@define-color warning_color {p['tertiary']};
+@define-color error_color {p['error']};
+@define-color success_color {p['primary']};
 
-window, .background {{
+window, .background, dialog, messagedialog, assistant, paned, scrolledwindow {{
     background-color: {p['surface']};
     color: {p['on_surface']};
 }}
 
-.view, iconview, treeview.view, textview text {{
+.view, iconview, treeview.view, textview, textview text, list, flowbox {{
     background-color: {p['surface_container_lowest']};
     color: {p['on_surface']};
 }}
 
-.view:selected, iconview:selected, treeview.view:selected, row:selected {{
+.view:selected, .view:selected:focus, iconview:selected, treeview.view:selected,
+row:selected, flowboxchild:selected, textview text selection, entry selection {{
     background-color: {p['primary']};
     color: {p['on_primary']};
 }}
 
-headerbar, .titlebar, menubar, toolbar {{
+headerbar, .titlebar, menubar, toolbar, .primary-toolbar, actionbar, infobar {{
     background-color: {p['surface_container']};
+    background-image: none;
     color: {p['on_surface']};
     border-color: {p['outline_variant']};
 }}
 
-placessidebar, .sidebar, .sidebar list, .sidebar row {{
+placessidebar, .sidebar, .sidebar list, .sidebar row, stacksidebar, stacksidebar list {{
     background-color: {p['surface_container_low']};
     color: {p['on_surface']};
 }}
 
+placessidebar row:selected, .sidebar row:selected, stacksidebar row:selected {{
+    background-color: {p['primary']};
+    color: {p['on_primary']};
+}}
+
+menu, .menu, popover, popover.background, .csd popover.background {{
+    background-color: {p['surface_container_high']};
+    color: {p['on_surface']};
+    border: 1px solid {p['outline_variant']};
+}}
+
+menuitem:hover, modelbutton:hover {{
+    background-color: {p['primary']};
+    color: {p['on_primary']};
+}}
+
+button {{
+    background-color: {p['surface_container']};
+    background-image: none;
+    color: {p['on_surface']};
+    border: 1px solid {p['outline_variant']};
+}}
+
+button:hover {{
+    background-color: {p['surface_container_high']};
+    border-color: {p['primary']};
+}}
+
+button:active, button:checked, button.suggested-action {{
+    background-color: {p['primary']};
+    color: {p['on_primary']};
+    border-color: {p['primary']};
+}}
+
+button.destructive-action {{
+    background-color: {p['error']};
+    color: {p['on_error']};
+    border-color: {p['error']};
+}}
+
+entry, spinbutton, combobox button.combo {{
+    background-color: {p['surface_container_lowest']};
+    background-image: none;
+    color: {p['on_surface']};
+    border: 1px solid {p['outline_variant']};
+}}
+
+entry:focus, spinbutton:focus-within {{
+    border-color: {p['primary']};
+}}
+
+notebook > header {{
+    background-color: {p['surface_container_low']};
+    border-color: {p['outline_variant']};
+}}
+
+notebook > header > tabs > tab {{
+    background-color: transparent;
+    color: {p['on_surface_variant']};
+}}
+
+notebook > header > tabs > tab:checked {{
+    background-color: {p['surface']};
+    color: {p['primary']};
+    border-bottom: 2px solid {p['primary']};
+}}
+
+notebook > stack {{
+    background-color: {p['surface']};
+}}
+
+switch {{
+    background-color: {p['surface_container_high']};
+    border: 1px solid {p['outline_variant']};
+}}
+
+switch:checked {{
+    background-color: {p['primary']};
+    border-color: {p['primary']};
+}}
+
+switch slider {{
+    background-color: {p['on_surface']};
+}}
+
+switch:checked slider {{
+    background-color: {p['on_primary']};
+}}
+
+checkbutton check, radiobutton radio {{
+    background-color: {p['surface_container_lowest']};
+    background-image: none;
+    border: 1px solid {p['outline']};
+}}
+
+checkbutton check:checked, radiobutton radio:checked {{
+    background-color: {p['primary']};
+    color: {p['on_primary']};
+    border-color: {p['primary']};
+}}
+
+scale trough, progressbar trough {{
+    background-color: {p['surface_container_high']};
+    border-color: {p['outline_variant']};
+}}
+
+scale highlight, progressbar progress {{
+    background-color: {p['primary']};
+    background-image: none;
+}}
+
+scale slider {{
+    background-color: {p['on_surface']};
+    border: 1px solid {p['primary']};
+}}
+
+scrollbar {{
+    background-color: {p['surface']};
+}}
+
+scrollbar slider {{
+    background-color: {p['outline_variant']};
+}}
+
+scrollbar slider:hover, scrollbar slider:active {{
+    background-color: {p['primary']};
+}}
+
+tooltip, tooltip.background {{
+    background-color: {p['surface_container_high']};
+    color: {p['on_surface']};
+    border: 1px solid {p['outline_variant']};
+}}
+
+separator {{
+    background-color: {p['outline_variant']};
+}}
+
+frame > border {{
+    border-color: {p['outline_variant']};
+}}
+
 window, decoration, .titlebar, headerbar, popover, menu, button, entry,
-switch, slider, progressbar, trough, row, list, dialog {{
+switch, slider, progressbar, trough, row, list, dialog, notebook, tab {{
     border-radius: 0px;
     box-shadow: none;
 }}
 """
 
+    # 1. Build real standalone Chrysalis GTK3/GTK4 theme in ~/.themes/Chrysalis (and symlink in ~/.local/share/themes)
+    theme_root = HOME / ".themes" / "Chrysalis"
+    index_theme = """[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Chrysalis
+Comment=Wallpaper-synced Material You 3 GTK theme (0px sharp geometry)
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Chrysalis
+MetacityTheme=Chrysalis
+IconTheme=Papirus-Dark
+CursorTheme=SilksongCursor
+ButtonLayout=close,minimize,maximize:menu
+"""
+    atomic_write(theme_root / "index.theme", index_theme)
+    atomic_write(theme_root / "gtk-3.0" / "chrysalis-colors.css", gtk3_css)
+    gtk3_theme_entry = f'@import url("{base_res}");\n@import url("chrysalis-colors.css");\n'
+    atomic_write(theme_root / "gtk-3.0" / "gtk.css", gtk3_theme_entry)
+    atomic_write(theme_root / "gtk-3.0" / "gtk-dark.css", gtk3_theme_entry)
+    atomic_write(theme_root / "gtk-4.0" / "chrysalis-colors.css", gtk4_css)
+    atomic_write(theme_root / "gtk-4.0" / "gtk.css", '@import url("chrysalis-colors.css");\n')
+    atomic_write(theme_root / "gtk-4.0" / "gtk-dark.css", '@import url("chrysalis-colors.css");\n')
+
+    local_themes = HOME / ".local" / "share" / "themes"
+    local_themes.mkdir(parents=True, exist_ok=True)
+    local_link = local_themes / "Chrysalis"
+    if not local_link.exists() and not local_link.is_symlink():
+        local_link.symlink_to(theme_root)
+
+    # 2. Write ~/.config/gtk-{3,4}.0 CSS overrides & force gtk-theme-name=Chrysalis
     for ver, css_body in (("gtk-3.0", gtk3_css), ("gtk-4.0", gtk4_css)):
         ver_dir = CONFIG / ver
         atomic_write(ver_dir / "chrysalis-colors.css", css_body)
 
-        # Write BOTH gtk.css and gtk-dark.css (removing static Catppuccin symlinks)
         for fname in ("gtk.css", "gtk-dark.css"):
             target_css = ver_dir / fname
             if target_css.is_symlink():
@@ -778,9 +967,13 @@ switch, slider, progressbar, trough, row, list, dialog {{
             atomic_write(target_css, '@import url("chrysalis-colors.css");\n')
 
         settings_ini = ver_dir / "settings.ini"
+        pref = "1" if is_dark else "0"
         if settings_ini.is_file():
             txt = settings_ini.read_text(encoding="utf-8")
-            pref = "1" if is_dark else "0"
+            if "gtk-theme-name=" in txt:
+                txt = re.sub(r"gtk-theme-name=.*", "gtk-theme-name=Chrysalis", txt)
+            else:
+                txt = txt.rstrip() + "\ngtk-theme-name=Chrysalis\n"
             if "gtk-application-prefer-dark-theme=" in txt:
                 txt = re.sub(
                     r"gtk-application-prefer-dark-theme=\d",
@@ -790,11 +983,27 @@ switch, slider, progressbar, trough, row, list, dialog {{
             else:
                 txt = txt.rstrip() + f"\ngtk-application-prefer-dark-theme={pref}\n"
             atomic_write(settings_ini, txt)
+        else:
+            atomic_write(
+                settings_ini,
+                f"[Settings]\ngtk-theme-name=Chrysalis\ngtk-application-prefer-dark-theme={pref}\n",
+            )
 
+    # 3. Sync gsettings & toggle gtk-theme briefly so open GTK3/GTK4 apps live-reload CSS
     if shutil.which("gsettings"):
         scheme_val = "prefer-dark" if is_dark else "prefer-light"
         subprocess.run(
             ["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", scheme_val],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        subprocess.run(
+            ["gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", "Adwaita"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        subprocess.run(
+            ["gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", "Chrysalis"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )

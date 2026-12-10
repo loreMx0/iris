@@ -1,45 +1,198 @@
-/* Chrysalis GTK3 Theme — Auto-generated from mountains_lake_clouds_dark_sun.webp (dark) */
-@define-color theme_bg_color #091517;
-@define-color theme_fg_color #d7e5e7;
-@define-color theme_base_color #041012;
-@define-color theme_text_color #d7e5e7;
-@define-color theme_selected_bg_color #00dbed;
-@define-color theme_selected_fg_color #00363b;
-@define-color insensitive_bg_color #111e1f;
-@define-color insensitive_fg_color #869395;
-@define-color borders #3c494b;
-@define-color accent_color #00dbed;
-@define-color accent_bg_color #00dbed;
-@define-color accent_fg_color #00363b;
+/* Chrysalis GTK3 Wallpaper-Exact Theme — Auto-generated from 90a23ff291b92ab89466dc8c8148df5d_720p20.webp (dark) */
+@define-color theme_bg_color #131413;
+@define-color theme_fg_color #e4e2e0;
+@define-color theme_base_color #0d0e0e;
+@define-color theme_text_color #e4e2e0;
+@define-color theme_selected_bg_color #b8cbbe;
+@define-color theme_selected_fg_color #23342b;
+@define-color insensitive_bg_color #1b1c1b;
+@define-color insensitive_fg_color #8d928d;
+@define-color unfocused_bg_color #131413;
+@define-color unfocused_fg_color #c3c8c2;
+@define-color unfocused_base_color #0d0e0e;
+@define-color unfocused_selected_bg_color #444b46;
+@define-color unfocused_selected_fg_color #e4e2e0;
+@define-color borders #434844;
+@define-color unfocused_borders #434844;
+@define-color accent_color #b8cbbe;
+@define-color accent_bg_color #b8cbbe;
+@define-color accent_fg_color #23342b;
+@define-color warning_color #e2bebd;
+@define-color error_color #ffb4ab;
+@define-color success_color #b8cbbe;
 
-window, .background {
-    background-color: #091517;
-    color: #d7e5e7;
+window, .background, dialog, messagedialog, assistant, paned, scrolledwindow {
+    background-color: #131413;
+    color: #e4e2e0;
 }
 
-.view, iconview, treeview.view, textview text {
-    background-color: #041012;
-    color: #d7e5e7;
+.view, iconview, treeview.view, textview, textview text, list, flowbox {
+    background-color: #0d0e0e;
+    color: #e4e2e0;
 }
 
-.view:selected, iconview:selected, treeview.view:selected, row:selected {
-    background-color: #00dbed;
-    color: #00363b;
+.view:selected, .view:selected:focus, iconview:selected, treeview.view:selected,
+row:selected, flowboxchild:selected, textview text selection, entry selection {
+    background-color: #b8cbbe;
+    color: #23342b;
 }
 
-headerbar, .titlebar, menubar, toolbar {
-    background-color: #152223;
-    color: #d7e5e7;
-    border-color: #3c494b;
+headerbar, .titlebar, menubar, toolbar, .primary-toolbar, actionbar, infobar {
+    background-color: #1f201f;
+    background-image: none;
+    color: #e4e2e0;
+    border-color: #434844;
 }
 
-placessidebar, .sidebar, .sidebar list, .sidebar row {
-    background-color: #111e1f;
-    color: #d7e5e7;
+placessidebar, .sidebar, .sidebar list, .sidebar row, stacksidebar, stacksidebar list {
+    background-color: #1b1c1b;
+    color: #e4e2e0;
+}
+
+placessidebar row:selected, .sidebar row:selected, stacksidebar row:selected {
+    background-color: #b8cbbe;
+    color: #23342b;
+}
+
+menu, .menu, popover, popover.background, .csd popover.background {
+    background-color: #292a29;
+    color: #e4e2e0;
+    border: 1px solid #434844;
+}
+
+menuitem:hover, modelbutton:hover {
+    background-color: #b8cbbe;
+    color: #23342b;
+}
+
+button {
+    background-color: #1f201f;
+    background-image: none;
+    color: #e4e2e0;
+    border: 1px solid #434844;
+}
+
+button:hover {
+    background-color: #292a29;
+    border-color: #b8cbbe;
+}
+
+button:active, button:checked, button.suggested-action {
+    background-color: #b8cbbe;
+    color: #23342b;
+    border-color: #b8cbbe;
+}
+
+button.destructive-action {
+    background-color: #ffb4ab;
+    color: #690005;
+    border-color: #ffb4ab;
+}
+
+entry, spinbutton, combobox button.combo {
+    background-color: #0d0e0e;
+    background-image: none;
+    color: #e4e2e0;
+    border: 1px solid #434844;
+}
+
+entry:focus, spinbutton:focus-within {
+    border-color: #b8cbbe;
+}
+
+notebook > header {
+    background-color: #1b1c1b;
+    border-color: #434844;
+}
+
+notebook > header > tabs > tab {
+    background-color: transparent;
+    color: #c3c8c2;
+}
+
+notebook > header > tabs > tab:checked {
+    background-color: #131413;
+    color: #b8cbbe;
+    border-bottom: 2px solid #b8cbbe;
+}
+
+notebook > stack {
+    background-color: #131413;
+}
+
+switch {
+    background-color: #292a29;
+    border: 1px solid #434844;
+}
+
+switch:checked {
+    background-color: #b8cbbe;
+    border-color: #b8cbbe;
+}
+
+switch slider {
+    background-color: #e4e2e0;
+}
+
+switch:checked slider {
+    background-color: #23342b;
+}
+
+checkbutton check, radiobutton radio {
+    background-color: #0d0e0e;
+    background-image: none;
+    border: 1px solid #8d928d;
+}
+
+checkbutton check:checked, radiobutton radio:checked {
+    background-color: #b8cbbe;
+    color: #23342b;
+    border-color: #b8cbbe;
+}
+
+scale trough, progressbar trough {
+    background-color: #292a29;
+    border-color: #434844;
+}
+
+scale highlight, progressbar progress {
+    background-color: #b8cbbe;
+    background-image: none;
+}
+
+scale slider {
+    background-color: #e4e2e0;
+    border: 1px solid #b8cbbe;
+}
+
+scrollbar {
+    background-color: #131413;
+}
+
+scrollbar slider {
+    background-color: #434844;
+}
+
+scrollbar slider:hover, scrollbar slider:active {
+    background-color: #b8cbbe;
+}
+
+tooltip, tooltip.background {
+    background-color: #292a29;
+    color: #e4e2e0;
+    border: 1px solid #434844;
+}
+
+separator {
+    background-color: #434844;
+}
+
+frame > border {
+    border-color: #434844;
 }
 
 window, decoration, .titlebar, headerbar, popover, menu, button, entry,
-switch, slider, progressbar, trough, row, list, dialog {
+switch, slider, progressbar, trough, row, list, dialog, notebook, tab {
     border-radius: 0px;
     box-shadow: none;
 }

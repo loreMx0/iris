@@ -20,9 +20,11 @@ run_rofi_menu() {
         -matching normal \
         -sort -sorting-method normal \
         -theme "$THEME" -no-show-icons \
-        -theme-str "entry { placeholder: \"$prompt\"; }" \
+        -theme-str "entry { placeholder: \"$prompt\"; } element { children: [ element-text ]; padding: 9px 14px; }" \
         "$@"
 }
+
+COMPACT_THEME='window { width: 520px; height: 280px; } left-panel { width: 170px; padding: 45px 14px; } listview { lines: 5; }'
 
 CHOICE="$(
     {
@@ -31,7 +33,7 @@ CHOICE="$(
         printf '󰆴   Uninstall\n'
         printf '󰸉   Wallpaper\n'
         printf '󰚰   Update\n'
-    } | run_rofi_menu "Menu..." -no-show-icons
+    } | run_rofi_menu "Menu..." -theme-str "$COMPACT_THEME"
 )" || exit 0
 
 [ -n "$CHOICE" ] || exit 0

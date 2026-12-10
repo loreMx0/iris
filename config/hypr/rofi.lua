@@ -64,9 +64,9 @@ hl.layer_rule({
 hl.unbind("SUPER + space")
 hl.bind("SUPER + space", hl.dsp.exec_raw("~/.config/rofi/scripts/chrysalis-launcher.sh drun"))
 
--- Super + Alt + Space -> Window Switcher
+-- Super + Alt + Space -> Chrysalis Quick Menu (Apps, Install, Uninstall, Wallpaper, Update)
 hl.unbind("SUPER + ALT + space")
-hl.bind("SUPER + ALT + space", hl.dsp.exec_raw("~/.config/rofi/scripts/chrysalis-launcher.sh window"))
+hl.bind("SUPER + ALT + space", hl.dsp.exec_raw("~/.config/rofi/scripts/chrysalis-menu.sh"))
 
 -- Super + Ctrl + Space -> Chrysalis Wallpaper & Dynamic Theme Picker
 hl.unbind("SUPER + CTRL + space")

@@ -19,19 +19,19 @@ run_rofi_menu() {
     rofi -dmenu -i \
         -matching normal \
         -sort -sorting-method normal \
-        -theme "$THEME" \
+        -theme "$THEME" -no-show-icons \
         -theme-str "entry { placeholder: \"$prompt\"; }" \
         "$@"
 }
 
 CHOICE="$(
     {
-        printf '󰀻  Apps\0icon\x1fview-app-grid\n'
-        printf '󰏗  Install\0icon\x1fsystem-software-install\n'
-        printf '󰆴  Uninstall\0icon\x1fedit-delete\n'
-        printf '󰸉  Wallpaper\0icon\x1fpreferences-desktop-wallpaper\n'
-        printf '󰚰  Update\0icon\x1fsystem-software-update\n'
-    } | run_rofi_menu "Menu..." -show-icons
+        printf '󰀻   Apps\n'
+        printf '󰏗   Install\n'
+        printf '󰆴   Uninstall\n'
+        printf '󰸉   Wallpaper\n'
+        printf '󰚰   Update\n'
+    } | run_rofi_menu "Menu..." -no-show-icons
 )" || exit 0
 
 [ -n "$CHOICE" ] || exit 0

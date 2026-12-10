@@ -926,28 +926,6 @@ osd.unhilight.bg.color: {p['surface_container_high']}
         subprocess.run(["dunstctl", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def write_niri_colors(p: dict[str, Any], wall_name: str) -> None:
-    """Sync Niri dynamic background, tab indicator, and insert-hint colors."""
-    niri_dir = CONFIG / "niri"
-    if not niri_dir.is_dir():
-        return
-    hint_rgba = p["primary"].rstrip() + "44"
-    content = f"""// Chrysalis Niri Dynamic Colors — Auto-generated from {wall_name} ({p['mode']})
-layout {{
-    background-color "{p['surface_container_lowest']}"
-    tab-indicator {{
-        active-color "{p['primary']}"
-        inactive-color "{p['outline_variant']}"
-        urgent-color "{p['error']}"
-    }}
-    insert-hint {{
-        color "{hint_rgba}"
-    }}
-}}
-"""
-    atomic_write(niri_dir / "colors.kdl", content)
-
-
 def write_river_colors(p: dict[str, Any], wall_name: str) -> None:
     """Sync River dynamic background and border colors and live-apply when running."""
     river_dir = CONFIG / "river"
@@ -1205,7 +1183,6 @@ def _run_theme_sync(args: argparse.Namespace) -> int:
     write_gtk_colors(palette, wall_name)
     write_btop_theme(palette, wall_name)
     write_openbox_and_x11_themes(palette, wall_name)
-    write_niri_colors(palette, wall_name)
     write_river_colors(palette, wall_name)
     write_uvea_theme(palette, wall_name, scheme)
 
@@ -1222,6 +1199,18 @@ def _run_theme_sync(args: argparse.Namespace) -> int:
     atomic_write(PALETTE_JSON, json.dumps(state_out, indent=2) + "\n")
 
     reload_waybar()
+
+    # Sync LXQt / PCManFM-Qt wallpaper & X11 panels (Tint2 + LXQt Chrysalis QSS)
+    if shutil.which("pcmanfm-qt") and subprocess.run(["pgrep", "-x", "pcmanfm-qt"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+        subprocess.run(["pcmanfm-qt", f"--set-wallpaper={wallpaper}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    x11_sync = HOME / ".local" / "bin" / "iris-sync-x11-panels"
+    if x11_sync.exists():
+        subprocess.run([str(x11_sync)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if subprocess.run(["pgrep", "-x", "openbox"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+        subprocess.run(["openbox", "--reconfigure"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if subprocess.run(["pgrep", "-x", "lxqt-panel"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+        subprocess.run(["pkill", "-x", "lxqt-panel"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(["lxqt-panel"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
     if not args.no_notify and shutil.which("notify-send"):
         subprocess.run(

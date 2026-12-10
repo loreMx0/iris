@@ -23,8 +23,6 @@ case "$SELECTED" in
             riverctl exit
         elif pgrep -x Hyprland >/dev/null 2>&1; then
             hyprctl dispatch exit
-        elif pgrep -x niri >/dev/null 2>&1; then
-            niri msg action quit
         elif pgrep -x openbox >/dev/null 2>&1; then
             openbox --exit
         fi

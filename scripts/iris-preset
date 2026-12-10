@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Switch between complete Iris desktop presets (Waybar, Rofi, Hyprland animations/borders, Kitty)
+set -euo pipefail
+
+PRESETS_DIR="$HOME/.config/iris-presets"
+BACKUP_DIR="$PRESETS_DIR/backup"
+HYPR_MAIN="$HOME/.config/hypr/hyprland.lua"
+HYPR_PRESET="$HOME/.config/hypr/preset.lua"
+
+case "${1:-list}" in
+  1|obsidian|obsidian-mono) TARGET="obsidian-mono" ;;
+  2|kyoto|kyoto-paper)      TARGET="kyoto-paper" ;;
+  3|nordic|nordic-frost)    TARGET="nordic-frost" ;;
+  restore|default)          TARGET="restore" ;;
+  list|--list|-l)
+    echo "Available Iris Desktop Presets:"
+    echo "  1) obsidian-mono  — Swiss Brutalist (IBM Plex Mono, 0px sharp, #f59e0b amber, mechanical snap)"
+    echo "  2) kyoto-paper    — Warm Editorial Ink (Space Grotesk, 3 top islands, #d95d39 vermilion, silk flow)"
+    echo "  3) nordic-frost   — Scandinavian Slate (Plus Jakarta Sans, bottom floating dock, #38bdf8 cyan, elastic breeze)"
+    echo "  restore           — Restore your original Waybar/Rofi/Hyprland config"
+    exit 0 ;;
+  *)
+    echo "Usage: iris-preset <1|2|3|obsidian-mono|kyoto-paper|nordic-frost|restore|list>" >&2
+    exit 1 ;;
+esac
+
+# One-time backup of original configs before first preset switch
+if [ ! -d "$BACKUP_DIR" ]; then
+  mkdir -p "$BACKUP_DIR"
+  cp -a "$HOME/.config/waybar/config.jsonc" "$BACKUP_DIR/waybar-config.jsonc" 2>/dev/null || true
+  cp -a "$HOME/.config/waybar/style.css" "$BACKUP_DIR/waybar-style.css" 2>/dev/null || true
+  cp -a "$HOME/.config/rofi/config.rasi" "$BACKUP_DIR/rofi-config.rasi" 2>/dev/null || true
+fi
+
+# Ensure hyprland.lua loads optional preset.lua cleanly
+if [ -f "$HYPR_MAIN" ] && ! grep -q 'pcall(require, "preset")' "$HYPR_MAIN"; then
+  printf '\n-- Optional desktop preset override (managed by iris-preset)\npcall(require, "preset")\n' >> "$HYPR_MAIN"
+fi
+
+if [ "$TARGET" = "restore" ]; then
+  [ -f "$BACKUP_DIR/waybar-config.jsonc" ] && cp -a "$BACKUP_DIR/waybar-config.jsonc" "$HOME/.config/waybar/config.jsonc"
+  [ -f "$BACKUP_DIR/waybar-style.css" ] && cp -a "$BACKUP_DIR/waybar-style.css" "$HOME/.config/waybar/style.css"
+  [ -f "$BACKUP_DIR/rofi-config.rasi" ] && cp -a "$BACKUP_DIR/rofi-config.rasi" "$HOME/.config/rofi/config.rasi"
+  rm -f "$HYPR_PRESET" "$HOME/.config/rofi/preset-active.rasi" "$HOME/.config/kitty/preset.conf"
+  echo "Restored original Chrysalis desktop config."
+else
+  SRC="$PRESETS_DIR/$TARGET"
+  cp -a "$SRC/waybar_config" "$HOME/.config/waybar/config.jsonc"
+  cp -a "$SRC/waybar_style" "$HOME/.config/waybar/style.css"
+  cp -a "$SRC/rofi_config" "$HOME/.config/rofi/config.rasi"
+  cp -a "$SRC/rofi_theme" "$HOME/.config/rofi/preset-active.rasi"
+  cp -a "$SRC/hypr_lua" "$HYPR_PRESET"
+  cp -a "$SRC/kitty_conf" "$HOME/.config/kitty/preset.conf"
+  echo "Applied desktop preset: $TARGET"
+fi
+
+# Live reload Hyprland + Waybar if currently running
+if command -v hyprctl >/dev/null && hyprctl instances >/dev/null 2>&1; then
+  hyprctl reload >/dev/null 2>&1 || true
+fi
+if pgrep -x waybar >/dev/null; then
+  pkill -x waybar || true
+  sleep 0.2
+  setsid -f waybar </dev/null >/dev/null 2>&1
+fi

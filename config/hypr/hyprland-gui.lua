@@ -6,14 +6,14 @@ hl.config({
         enabled = false,
     },
     decoration = {
-        active_opacity = 1.0,
+        active_opacity = 0.95,
         blur = {
-            enabled = false,
-            passes = 2,
-            size = 5,
+            enabled = true,
+            passes = 4,
+            size = 15,
             vibrancy = 0.18,
         },
-        inactive_opacity = 1.0,
+        inactive_opacity = 0.9,
         rounding = 0,
         shadow = {
             enabled = false,
@@ -23,7 +23,7 @@ hl.config({
         border_size = 0,
         col = {
             active_border = {
-                colors = {"rgba(96d5a6f2)", "rgba(a2cedae0)"},
+                colors = {"rgba(c0c8c4f2)", "rgba(d7c2c0e0)"},
                 angle = 45,
             },
         },
@@ -46,7 +46,7 @@ hl.monitor({
 hl.unbind("SUPER + Return")
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
 hl.unbind("SUPER + E")
-hl.bind("SUPER + SHIFT + F", hl.dsp.exec_cmd("nautilus"))
+hl.bind("SUPER + SHIFT + F", hl.dsp.exec_cmd("luciole"))
 hl.unbind("SUPER + R")
 hl.bind("SUPER + space", hl.dsp.exec_raw("~/.config/rofi/scripts/launcher.sh --toggle hub"))
 hl.unbind("SUPER + ALT + space")
@@ -65,13 +65,13 @@ hl.unbind("SUPER + SHIFT + space")
 hl.bind("SUPER + SHIFT + space", hl.dsp.exec_cmd("pgrep -x waybar > /dev/null && pkill -x waybar || waybar"))
 hl.unbind("SUPER + CTRL + E")
 hl.bind("SUPER + CTRL + E", hl.dsp.exec_cmd("rofi -show emoji -theme ~/.config/rofi/catppuccin-mocha.rasi -modi emoji -emoji-format \"{emoji} {name}\""))
-hl.unbind("SUPER + SHIFT + Right")
+hl.unbind("SUPER + SHIFT + right")
 hl.bind("SUPER + SHIFT + Right", hl.dsp.window.move({ direction = "right" }))
 hl.unbind("SUPER + SHIFT + Up")
 hl.bind("SUPER + SHIFT + Up", hl.dsp.window.move({ direction = "up" }))
 hl.unbind("SUPER + SHIFT + Down")
 hl.bind("SUPER + SHIFT + Down", hl.dsp.window.move({ direction = "down" }))
-hl.unbind("SUPER + SHIFT + Left")
+hl.unbind("SUPER + SHIFT + left")
 hl.bind("SUPER + SHIFT + Left", hl.dsp.window.move({ direction = "left" }))
 hl.unbind("SUPER + I")
 hl.bind("SUPER + I", hl.dsp.exec_raw("~/.config/rofi/scripts/launcher.sh --toggle install"))

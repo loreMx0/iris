@@ -11,11 +11,12 @@ bool audio_init(ScleraApp *app) {
     if (!app->mpv) return false;
 
     mpv_set_option_string(app->mpv, "vid", "no");
+    mpv_set_option_string(app->mpv, "sid", "no");
     mpv_set_option_string(app->mpv, "audio-display", "no");
     mpv_set_option_string(app->mpv, "load-scripts", "yes");
     mpv_set_option_string(app->mpv, "ytdl", "yes");
     mpv_set_option_string(app->mpv, "ytdl-format", "bestaudio/best");
-    mpv_set_option_string(app->mpv, "ytdl-raw-options", "ignore-config=");
+    mpv_set_option_string(app->mpv, "ytdl-raw-options", "ignore-config=,force-ipv4=,js-runtimes=node");
     mpv_set_option_string(app->mpv, "terminal", "no");
     mpv_set_option_string(app->mpv, "msg-level", "all=no");
     mpv_set_option_string(app->mpv, "cache", "yes");

@@ -321,6 +321,7 @@ static void *search_thread(void *arg) {
         if (devnull) { dup2(fileno(devnull), STDERR_FILENO); fclose(devnull); }
         execlp("yt-dlp", "yt-dlp",
                "--ignore-config",
+               "-4",
                "--flat-playlist",
                "--no-warnings",
                "--print", "%(id)s\t%(title)s\t%(channel)s\t%(duration_string)s",
@@ -469,6 +470,8 @@ static void *download_thread(void *arg) {
         }
         execlp("yt-dlp", "yt-dlp",
                "--ignore-config",
+               "-4",
+               "--js-runtimes", "node",
                "-x",
                "--audio-format", "opus",
                "--audio-quality", "0",

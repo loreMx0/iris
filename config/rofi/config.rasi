@@ -1,17 +1,20 @@
 /* Chrysalis Rofi Configuration */
 configuration {
     modes: "drun,run,window,Install:~/.config/rofi/scripts/chrysalis-mode-install.sh,Uninstall:~/.config/rofi/scripts/chrysalis-mode-uninstall.sh,Update:~/.config/rofi/scripts/chrysalis-mode-update.sh";
-    font: "Adwaita Sans 11";
+    font: "Plus Jakarta Sans 11";
     show-icons: true;
     icon-theme: "Papirus-Dark";
     fallback-icon-themes: "Papirus,Adwaita,hicolor";
     wayland-layer: "overlay";
     terminal: "kitty";
     drun-display-format: "{name}";
-    drun-use-desktop-cache: false;
+    drun-match-fields: "name,generic";
+    drun-use-desktop-cache: true;
     window-format: "{w}  {t}";
-    matching: "fuzzy";
+    matching: "normal";
     tokenize: true;
+    sort: true;
+    sorting-method: "normal";
     case-sensitive: false;
     cycle: true;
     hover-select: true;

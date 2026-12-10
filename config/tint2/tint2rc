@@ -1,0 +1,173 @@
+# Chrysalis Tint2 Config — Strict 0px Sharp Corners, Ultra-Low RAM (Celeron N3350)
+# Auto-synced to ~/.config/kitty/chrysalis-colors.conf via ~/.local/bin/iris-sync-x11-panels
+
+#-------------------------------------
+# Backgrounds (0px sharp corners)
+#-------------------------------------
+# Background 1: Panel bar
+rounded = 0
+border_width = 1
+border_sides = T
+background_color = #0e0e0e 100
+border_color = #434845 100
+
+# Background 2: Inactive task
+rounded = 0
+border_width = 0
+background_color = #1f201f 100
+border_color = #434845 100
+
+# Background 3: Active task (wallpaper accent top line)
+rounded = 0
+border_width = 2
+border_sides = T
+background_color = #232b28 100
+border_color = #c0c8c4 100
+
+# Background 4: Urgent task
+rounded = 0
+border_width = 2
+border_sides = B
+background_color = #ffb4ab 100
+border_color = #ffb4ab 100
+
+# Background 5: Tooltip
+rounded = 0
+border_width = 1
+background_color = #0e0e0e 100
+border_color = #c0c8c4 100
+
+#-------------------------------------
+# Panel
+#-------------------------------------
+panel_items = PLTSBC
+panel_size = 100% 36
+panel_margin = 0 0
+panel_padding = 8 0 8
+panel_background_id = 1
+wm_menu = 1
+panel_dock = 0
+panel_position = bottom center horizontal
+panel_layer = top
+panel_monitor = all
+autohide = 0
+strut_policy = follow_size
+panel_window_name = tint2
+disable_transparency = 0
+mouse_effects = 1
+font_shadow = 0
+
+#-------------------------------------
+# Button 1 (Butterfly App Launcher)
+#-------------------------------------
+button = new
+button_icon = /home/btw/.local/share/icons/iris-butterfly-bar.png
+button_text =
+button_tooltip = Applications
+button_lclick_command = ~/.config/rofi/scripts/chrysalis-launcher.sh drun
+button_rclick_command = ~/.config/rofi/scripts/chrysalis-launcher.sh window
+button_max_icon_size = 24
+button_padding = 6 2
+button_background_id = 0
+button_centered = 1
+
+#-------------------------------------
+# Launcher
+#-------------------------------------
+launcher_padding = 6 2 10
+launcher_background_id = 0
+launcher_icon_background_id = 0
+launcher_icon_size = 22
+launcher_icon_asb = 100 0 0
+launcher_icon_theme_override = 0
+startup_notifications = 1
+launcher_tooltip = 1
+launcher_item_app = /usr/share/applications/helium.desktop
+launcher_item_app = /usr/share/applications/kitty.desktop
+launcher_item_app = /usr/share/applications/dev.noctalia.luciole.desktop
+
+#-------------------------------------
+# Taskbar
+#-------------------------------------
+taskbar_mode = single_desktop
+taskbar_hide_if_empty = 0
+taskbar_distribute_size = 1
+taskbar_padding = 4 2 4
+taskbar_background_id = 0
+taskbar_active_background_id = 0
+taskbar_name = 0
+taskbar_hide_inactive_tasks = 0
+taskbar_hide_different_monitor = 0
+taskbar_name_padding = 8 2
+taskbar_name_background_id = 2
+taskbar_name_active_background_id = 3
+taskbar_name_font = Inter SemiBold 9
+taskbar_name_font_color = #8d928f 100
+taskbar_name_active_font_color = #e5e2e1 100
+
+#-------------------------------------
+# Task
+#-------------------------------------
+task_text = 0
+task_icon = 1
+task_centered = 1
+urgent_nb_of_blink = 6
+task_maximum_size = 42 32
+task_padding = 5 2 5
+task_font = Inter 9
+task_tooltip = 1
+task_font_color = #8d928f 100
+task_active_font_color = #e5e2e1 100
+task_urgent_font_color = #0e0e0e 100
+task_background_id = 2
+task_active_background_id = 3
+task_urgent_background_id = 4
+mouse_left = toggle_iconify
+mouse_middle = close
+mouse_right = toggle
+mouse_scroll_up = prev_task
+mouse_scroll_down = next_task
+
+#-------------------------------------
+# System tray
+#-------------------------------------
+systray_padding = 6 4 6
+systray_background_id = 0
+systray_sort = ascending
+systray_icon_size = 22
+systray_icon_asb = 100 0 0
+
+#-------------------------------------
+# Battery
+#-------------------------------------
+battery_tooltip = 1
+battery_low_status = 15
+battery_low_cmd = notify-send -u critical "Battery Low" "Plug in charger"
+bat1_font = Inter SemiBold 10
+bat2_font = Inter 8.5
+battery_font_color = #c0c8c4 100
+battery_padding = 8 2
+battery_background_id = 0
+battery_hide = 101
+battery_lclick_command = ~/.config/waybar/scripts/power-profile.sh --cycle
+
+#-------------------------------------
+# Clock
+#-------------------------------------
+time1_format = %a %d %b  %H:%M
+time1_font = Inter SemiBold 10.5
+clock_font_color = #e5e2e1 100
+clock_padding = 10 2
+clock_background_id = 0
+clock_tooltip = %A, %d %B %Y
+clock_lclick_command = kitty --title 'Iris Hub' -e ~/.local/bin/iris-hub
+
+#-------------------------------------
+# Tooltip
+#-------------------------------------
+tooltip_show_timeout = 0.4
+tooltip_hide_timeout = 0.1
+tooltip_padding = 6 4
+tooltip_background_id = 5
+tooltip_font_color = #e5e2e1 100
+tooltip_font = Inter 9

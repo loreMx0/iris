@@ -7,9 +7,17 @@
     "margin-right": 0,
     "spacing": 8,
     "reload_style_on_change": true,
-    "modules-left": ["hyprland/workspaces"],
+    "modules-left": ["image#butterfly", "hyprland/workspaces"],
     "modules-center": ["clock", "custom/iat"],
     "modules-right": ["pulseaudio", "custom/battery-mode", "custom/theme", "network", "tray"],
+    "image#butterfly": {
+        "path": "/home/btw/.local/share/icons/iris-butterfly-bar.png",
+        "size": 20,
+        "interval": 30,
+        "tooltip": false,
+        "on-click": "~/.config/rofi/scripts/chrysalis-launcher.sh drun",
+        "on-click-right": "kitty --title 'Iris Hub' -e ~/.local/bin/iris-hub"
+    },
 "hyprland/workspaces": {
         "format": "{name}",
         "disable-scroll": false,

@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
-# Chrysalis Wallpaper & Dynamic Theme Picker (Reliable fuzzy tokenized search + instant thumbnails)
+# Chrysalis Wallpaper & Dynamic Theme Picker
+# Uses native fan-blade overlay (iris-wallfan) by default; pass --rofi for legacy Rofi picker.
 set -uo pipefail
+
+WALLFAN="$HOME/.local/bin/iris-wallfan"
+if [ "${1:-}" != "--rofi" ] && [ -x "$WALLFAN" ] && [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    exec "$WALLFAN"
+fi
 
 WALL_DIR="$HOME/Pictures/wallpapers"
 THUMB_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/chrysalis/thumbs"
@@ -25,8 +31,6 @@ if [ "${#WALLS[@]}" -eq 0 ]; then
     exit 1
 fi
 
-# Emit clean searchable labels (underscores/hyphens normalized to spaces) + cached thumbnails
-# Use -matching fuzzy -tokenize -i so multi-word and partial searches always work cleanly.
 IDX="$(python3 -u - "$THUMB_DIR" "${WALLS[@]}" << 'PYEOF' | rofi -dmenu -i -matching fuzzy -tokenize -format i -show-icons -theme "$ROFI_THEME"
 import hashlib, re, subprocess, sys
 from pathlib import Path

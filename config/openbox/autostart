@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chrysalis Openbox Autostart
+# Chrysalis Openbox Autostart (Tint2 — Polybar removed)
 
 # Apply 1.25x X11 DPI scaling (120 DPI) before starting panel/daemons
 [ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
@@ -12,15 +12,23 @@ if [ -f "$WALL_STATE" ]; then
     [ -f "$WALL" ] && feh --no-fehbg --bg-fill "$WALL" &
 fi
 [ -x "$HOME/.local/bin/theme-sync" ] && "$HOME/.local/bin/theme-sync" --auto --no-notify &
+[ -x "$HOME/.local/bin/iris-sync-x11-panels" ] && "$HOME/.local/bin/iris-sync-x11-panels" &
 
-# Lightweight compositor (0px corners, no shadows, fast fade + glass blur)
-pgrep -x picom >/dev/null || picom --config "$HOME/.config/picom/picom.conf" -b
+# Compositor: LXQt gets glass blur + transparency + animations; standalone Openbox stays zero-blur
+if [ -n "${LXQT_SESSION_CONFIG:-}" ] && [ -f "$HOME/.config/picom/picom-lxqt.conf" ]; then
+    pgrep -x picom >/dev/null || picom --config "$HOME/.config/picom/picom-lxqt.conf" -b
+else
+    pgrep -x picom >/dev/null || picom --config "$HOME/.config/picom/picom.conf" -b
+fi
 
-# X11 Notifications (Dunst)
-pgrep -x dunst >/dev/null || dunst &
-
-# Top-attached centered Polybar (mirrors Waybar layout)
-[ -x "$HOME/.config/polybar/launch.sh" ] && "$HOME/.config/polybar/launch.sh" &
+# X11 Notifications (Dunst) — skip if running inside LXQt (which uses lxqt-notificationd)
+if [ -z "${LXQT_SESSION_CONFIG:-}" ]; then
+    pgrep -x dunst >/dev/null || dunst &
+    # Ultra-lightweight Tint2 panel (only in standalone Openbox; LXQt uses lxqt-panel)
+    if command -v tint2 >/dev/null 2>&1; then
+        pgrep -x tint2 >/dev/null || tint2 -c "$HOME/.config/tint2/tint2rc" &
+    fi
+fi
 
 # X11 Clipboard -> cliphist watcher (shares history with Hyprland)
 pgrep -f 'chrysalis-xclip-watch' >/dev/null || "$HOME/.local/bin/chrysalis-xclip-watch" &

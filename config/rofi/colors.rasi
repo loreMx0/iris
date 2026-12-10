@@ -1,25 +1,25 @@
-/* Chrysalis Rofi Colors — Auto-generated from mountains_lake_clouds_dark_sun.webp (dark) */
+/* Chrysalis Rofi Colors — Auto-generated from 90a23ff291b92ab89466dc8c8148df5d_keyframe.png (dark) */
 * {
-    bg-glass:         rgba ( 4, 16, 18, 86 % );
-    bg-panel:         rgba ( 17, 30, 31, 74 % );
-    bg-surface:       rgba ( 21, 34, 35, 88 % );
-    bg-elevated:      rgba ( 32, 44, 46, 94 % );
-    bg-selected:      rgba ( 0, 219, 237, 24 % );
-    bg-active:        rgba ( 165, 205, 222, 22 % );
+    bg-glass:         rgba ( 14, 14, 14, 86 % );
+    bg-panel:         rgba ( 27, 28, 27, 74 % );
+    bg-surface:       rgba ( 31, 32, 31, 88 % );
+    bg-elevated:      rgba ( 42, 42, 41, 94 % );
+    bg-selected:      rgba ( 192, 200, 196, 24 % );
+    bg-active:        rgba ( 197, 199, 196, 22 % );
     bg-urgent:        rgba ( 255, 180, 171, 22 % );
 
-    fg:               #d7e5e7;
-    fg-muted:         #bbc9cb;
-    fg-dim:           #869395;
+    fg:               #e5e2e1;
+    fg-muted:         #c3c7c4;
+    fg-dim:           #8d928f;
 
-    accent:           #00dbed;
-    accent-fg:        #00363b;
-    accent-soft:      rgba ( 0, 219, 237, 18 % );
-    secondary:        #a5cdde;
-    tertiary:         #9dccf1;
+    accent:           #c0c8c4;
+    accent-fg:        #2a322f;
+    accent-soft:      rgba ( 192, 200, 196, 18 % );
+    secondary:        #c5c7c4;
+    tertiary:         #d7c2c0;
     danger:           #ffb4ab;
 
-    border-outer:     rgba ( 0, 219, 237, 45 % );
-    border-subtle:    rgba ( 60, 73, 75, 68 % );
-    border-selected:  #00dbed;
+    border-outer:     rgba ( 192, 200, 196, 45 % );
+    border-subtle:    rgba ( 67, 72, 69, 68 % );
+    border-selected:  #c0c8c4;
 }

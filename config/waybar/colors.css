@@ -1,22 +1,22 @@
-/* Chrysalis Waybar Colors — Auto-generated from mountains_lake_clouds_dark_sun.webp (dark) */
-@define-color surface_glass rgba(4, 16, 18, 0.80);
-@define-color surface_pill rgba(21, 34, 35, 0.64);
-@define-color surface_hover rgba(32, 44, 46, 0.88);
-@define-color surface_solid #152223;
+/* Chrysalis Waybar Colors — Auto-generated from 90a23ff291b92ab89466dc8c8148df5d_keyframe.png (dark) */
+@define-color surface_glass rgba(14, 14, 14, 0.80);
+@define-color surface_pill rgba(31, 32, 31, 0.64);
+@define-color surface_hover rgba(42, 42, 41, 0.88);
+@define-color surface_solid #1f201f;
 
-@define-color fg #d7e5e7;
-@define-color fg_muted #bbc9cb;
-@define-color fg_dim #869395;
+@define-color fg #e5e2e1;
+@define-color fg_muted #c3c7c4;
+@define-color fg_dim #8d928f;
 
-@define-color primary #00dbed;
-@define-color on_primary #00363b;
-@define-color primary_soft rgba(0, 219, 237, 0.18);
-@define-color secondary #a5cdde;
-@define-color tertiary #9dccf1;
+@define-color primary #c0c8c4;
+@define-color on_primary #2a322f;
+@define-color primary_soft rgba(192, 200, 196, 0.18);
+@define-color secondary #c5c7c4;
+@define-color tertiary #d7c2c0;
 @define-color warn #e8b96b;
 @define-color danger #ffb4ab;
 @define-color on_danger #690005;
 @define-color danger_soft rgba(255, 180, 171, 0.22);
 
-@define-color outline_accent rgba(0, 219, 237, 0.48);
-@define-color outline_subtle rgba(60, 73, 75, 0.60);
+@define-color outline_accent rgba(192, 200, 196, 0.48);
+@define-color outline_subtle rgba(67, 72, 69, 0.60);

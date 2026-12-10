@@ -50,12 +50,45 @@ if [ "${1:-}" = "--stop" ]; then
     exit 0
 fi
 
+LIVE_DIR="$HOME/Pictures/live-wallpapers"
+mkdir -p "$LIVE_DIR"
+
 SRC="${1:-$HOME/chrysalis-boot-themes/sddm/chrysalis-sddm/assets/bg.mp4}"
 
 if [ "$SRC" = "--pick" ]; then
-    CHOICE="$(find "$HOME/qylock/themes" -name 'bg.mp4' 2>/dev/null | sed "s|$HOME/qylock/themes/||; s|/bg.mp4||" | sort | rofi -dmenu -i -p "LIVE WALLPAPER" -theme "$HOME/.config/rofi/chrysalis-clipboard.rasi" || true)"
-    [ -n "$CHOICE" ] || exit 0
-    SRC="$HOME/qylock/themes/$CHOICE/bg.mp4"
+    SRC="$(python3 - "$LIVE_DIR" "$HOME/qylock/themes" << 'PYEOF'
+import os, subprocess, sys
+from pathlib import Path
+
+live_dir, qylock_dir = Path(sys.argv[1]), Path(sys.argv[2])
+exts = {".mp4", ".webm", ".mkv", ".mov", ".gif", ".webp"}
+entries = []
+
+if live_dir.is_dir():
+    for p in sorted(live_dir.iterdir(), key=lambda x: x.name.lower()):
+        if p.is_file() and p.suffix.lower() in exts:
+            entries.append((p.stem.replace("_", " ").replace("-", " "), str(p)))
+
+if qylock_dir.is_dir():
+    for p in sorted(qylock_dir.rglob("bg.mp4")):
+        rel = str(p.parent.relative_to(qylock_dir))
+        entries.append((f"[qylock] {rel}", str(p)))
+
+if not entries:
+    sys.exit(0)
+
+labels = "\n".join(label for label, _ in entries)
+proc = subprocess.run(
+    ["rofi", "-dmenu", "-i", "-format", "i", "-p", "LIVE WALLPAPER",
+     "-theme", os.path.expanduser("~/.config/rofi/chrysalis-clipboard.rasi")],
+    input=labels, text=True, capture_output=True
+)
+idx = proc.stdout.strip()
+if idx.isdigit() and 0 <= int(idx) < len(entries):
+    print(entries[int(idx)][1])
+PYEOF
+)"
+    [ -n "$SRC" ] || exit 0
 fi
 
 if [ ! -f "$SRC" ]; then

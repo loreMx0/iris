@@ -9,10 +9,14 @@ hl.config({
     decoration = {
         rounding = 0,
         shadow = {
-            enabled = false,
+            enabled = true,
         },
         blur = {
-            enabled = false,
+            enabled = true,
+            size = 3,
+            passes = 1,
+            new_optimizations = true,
+            xray = true,
         },
     },
     animations = {
@@ -47,7 +51,14 @@ hl.layer_rule({
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2.8, bezier = "snappy", style = "slide" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2.6, bezier = "snappy", style = "fade" })
 
--- Layer blur disabled for Intel Celeron N3350 HD 500 performance
+-- Enable fast 1-pass xray blur ONLY for Rofi layer (no frame-by-frame re-blurring on HD 500)
+hl.layer_rule({
+    name = "rofi-blur",
+    match = { namespace = "^rofi$" },
+    blur = true,
+    ignore_alpha = 0.2,
+    no_anim = true,
+})
 
 -- Super + Space -> Chrysalis Main Launcher (with butterfly.png hero)
 hl.unbind("SUPER + space")
